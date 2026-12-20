@@ -81,10 +81,12 @@ def elevenlabs(text, voice, speed, out_dir):
     key = settings.key("ELEVENLABS_API_KEY")
     if not key:
         raise RuntimeError("no ELEVENLABS_API_KEY in keys.env")
+    model = settings.load()["voice"].get("elevenlabs_model", "eleven_multilingual_v2")
     req = urllib.request.Request(
         "https://api.elevenlabs.io/v1/text-to-speech/%s" % voice,
-        data=json.dumps(dict(text=text, model_id="eleven_multilingual_v2",
-                             voice_settings=dict(stability=0.45, similarity_boost=0.8,
+        data=json.dumps(dict(text=text, model_id=model,
+                             voice_settings=dict(stability=0.5 if model == "eleven_v3" else 0.45,
+                                                 similarity_boost=0.8,
                                                  speed=max(0.7, min(1.2, speed))))).encode(),
         headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
     path = os.path.join(out_dir, "vo_raw.mp3")
