@@ -311,7 +311,7 @@ def _photo(img):
     return bg
 
 
-def _font(size, wght=700):
+def _rfont(size, wght=700):
     f = ImageFont.truetype(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), size)
     try:
         f.set_variation_by_axes([wght, 100])
@@ -356,7 +356,7 @@ def _remote_display(img, k, press=None):
     off = W // 160 if up else 0
     d.rounded_rectangle([cx - bw // 2, by - bh // 2 + off, cx + bw // 2, by + bh // 2 + off - (0 if up else W // 160)],
                         radius=bh // 3, fill=(134, 239, 172, 255) if up else (34, 197, 94, 255))
-    d.text((cx, by + off - W // 320), "UP", font=_font(int(bh * 0.62)), fill=(255, 255, 255, 255), anchor="mm",
+    d.text((cx, by + off - W // 320), "UP", font=_rfont(int(bh * 0.62)), fill=(255, 255, 255, 255), anchor="mm",
            stroke_width=max(2, W // 400), stroke_fill=(20, 83, 45, 255))
     img.alpha_composite(lay)
 
