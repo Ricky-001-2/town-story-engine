@@ -139,7 +139,8 @@
    ],
    "need": [
     "prop:remote",
-    "held:remote"
+    "held:remote",
+    "held:gold_remote"
    ]
   },
   {
@@ -931,7 +932,8 @@
    "need": [
     "set:maze_gate",
     "prop:maze_door",
-    "set:lamp_park"
+    "set:lamp_park",
+    "set:tile_town"
    ]
   },
   {

@@ -230,7 +230,8 @@ def encode(fdir, mp4, fps):
 # ------------------------------------------------------------------ overlays (overlays.json in a clip folder)
 # [{"kind": "watch", "t0", "t1", "text": "82 YEARS", "color": "#4ade80"}   big glowing watch display, top middle
 #  {"kind": "sepia", "t0", "t1"}                                          old-film flashback look
-#  {"kind": "photo", "t0", "t1"}]                                         the picture becomes an old photograph
+#  {"kind": "photo", "t0", "t1"}                                          the picture becomes an old photograph
+#  {"kind": "remote", "t0", "t1", "press": "up"}]                         a big gold remote with a red and an UP button
 def _watch_display(img, text, color, k, flicker=False):
     W, H = img.size
     s = min(1.0, 0.7 + 0.3 * (1 - (1 - min(1.0, k / 4.0)) ** 2))          # pop-in over 4 frames
@@ -310,6 +311,56 @@ def _photo(img):
     return bg
 
 
+def _font(size, wght=700):
+    f = ImageFont.truetype(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), size)
+    try:
+        f.set_variation_by_axes([wght, 100])
+    except Exception:
+        pass
+    return f
+
+
+def _remote_display(img, k, press=None):
+    """Mr. Gold's remote, big, top middle: a gold body, one big red button, a green UP button.
+    press: "up" or "red" = that button is pushed in and glows."""
+    W, H = img.size
+    s = min(1.0, 0.7 + 0.3 * (1 - (1 - min(1.0, k / 4.0)) ** 2))
+    rw, rh = int(W * 0.30 * s), int(W * 0.50 * s)
+    cx, cy = W // 2, int(H * 0.19)
+    x0, y0, x1, y1 = cx - rw // 2, cy - rh // 2, cx + rw // 2, cy + rh // 2
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([x0, y0 + W // 70, x1, y1 + W // 70], radius=rw // 4, fill=(0, 0, 0, 120))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(W * 0.015)))
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=rw // 4, fill=(242, 194, 48, 255), outline=(150, 105, 20, 255),
+                        width=max(3, W // 150))
+    d.rounded_rectangle([x0 + rw // 10, y0 + rh // 30, x0 + rw // 4, y1 - rh // 30], radius=rw // 12,
+                        fill=(255, 226, 120, 255))                           # shine
+    r = int(rw * 0.30)
+    ry = y0 + int(rh * 0.30)
+    pushed = press == "red"
+    d.ellipse([cx - r, ry - r + (W // 200 if pushed else 0), cx + r, ry + r], fill=(120, 20, 20, 255))
+    d.ellipse([cx - r, ry - r - (0 if pushed else W // 120), cx + r, ry + r - (0 if pushed else W // 120)],
+              fill=(239, 68, 68, 255) if not pushed else (255, 110, 110, 255))
+    bw, bh = int(rw * 0.62), int(rh * 0.20)
+    by = y0 + int(rh * 0.72)
+    up = press == "up"
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    if up:
+        ImageDraw.Draw(glow).rounded_rectangle([cx - bw // 2, by - bh // 2, cx + bw // 2, by + bh // 2],
+                                               radius=bh // 3, fill=(74, 222, 128, 255))
+        lay.alpha_composite(glow.filter(ImageFilter.GaussianBlur(W * 0.02)))
+    d.rounded_rectangle([cx - bw // 2, by - bh // 2 + W // 160, cx + bw // 2, by + bh // 2 + W // 160],
+                        radius=bh // 3, fill=(21, 128, 61, 255))
+    off = W // 160 if up else 0
+    d.rounded_rectangle([cx - bw // 2, by - bh // 2 + off, cx + bw // 2, by + bh // 2 + off - (0 if up else W // 160)],
+                        radius=bh // 3, fill=(134, 239, 172, 255) if up else (34, 197, 94, 255))
+    d.text((cx, by + off - W // 320), "UP", font=_font(int(bh * 0.62)), fill=(255, 255, 255, 255), anchor="mm",
+           stroke_width=max(2, W // 400), stroke_fill=(20, 83, 45, 255))
+    img.alpha_composite(lay)
+
+
 def _dim(img, level):
     """Darken the whole frame (a lamp flicker or blackout), keeping a little blue so it reads as night."""
     a = int(round(255 * (1.0 - level)))
@@ -325,13 +376,15 @@ def overlays(fdir, items, fps):
         if not live:
             continue
         img = Image.open(f).convert("RGBA")
-        for o in sorted(live, key=lambda o: o["kind"] == "watch"):          # looks first, the display on top
+        for o in sorted(live, key=lambda o: o["kind"] in ("watch", "remote")):          # looks first, the display on top
             if o["kind"] == "sepia":
                 img = _sepia(img)
             elif o["kind"] == "photo":
                 img = _photo(img)
             elif o["kind"] == "watch":
                 _watch_display(img, o["text"], o.get("color", "#22d3ee"), (t - o["t0"]) * fps, o.get("flicker", False))
+            elif o["kind"] == "remote":             # {"kind": "remote", "t0", "t1", "press": "up"|"red"|null}
+                _remote_display(img, (t - o["t0"]) * fps, o.get("press"))
             elif o["kind"] == "dim":                # lights flicker / blackout: {"kind": "dim", "t0", "t1", "level": 0.3}
                 _dim(img, o.get("level", 0.3))
         img.convert("RGB").save(f)

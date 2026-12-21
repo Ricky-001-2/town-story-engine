@@ -31,6 +31,8 @@ PROPS = {
     "balloons":     dict(size=(2.6, 2.0, 7.8)),
     "giant_watch":  dict(size=(2.4, 0.7, 8.0)),
     "dino_light":   dict(size=(0.9, 1.0, 1.1), hand=True),
+    "gold_remote":  dict(size=(0.5, 1.5, 0.24), hand=True),
+    "coins":        dict(size=(0.5, 0.5, 0.4), hand=True),
     "dino_light_on": dict(size=(0.9, 1.0, 1.1), hand=True),
     # table / floor props
     "lamp":         dict(size=(1.4, 1.4, 3.2)),

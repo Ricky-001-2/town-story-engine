@@ -692,6 +692,20 @@ def _dino(k, on):
         ob.location = (0, 0.3, 0.9)
 
 
+def gold_remote(k):
+    """Mr. Gold's remote: a fat gold remote with one big red button and, below it, a small green UP button."""
+    k.box((0.5, 1.5, 0.22), (0, 0, 0.11), "#f2c230", bevel=0.08, rough=0.25)
+    k.cyl(0.15, 0.08, (0, 0.38, 0.24), "#ef4444", bevel=0.02, emit=1.5)
+    k.box((0.26, 0.2, 0.05), (0, -0.25, 0.24), "#22c55e", bevel=0.02, emit=1.0)
+    k.box((0.04, 0.04, 0.12), (0, 0.78, 0.11), "#111827", bevel=0.0)
+
+
+def coins(k):
+    """A little stack of gold coins in the hand."""
+    for i in range(5):
+        k.cyl(0.24, 0.07, (0.02 * (i % 2), 0, 0.04 + i * 0.075), "#fbbf24", bevel=0.01, emit=0.4)
+
+
 def dino_light(k):
     _dino(k, False)
 
@@ -706,7 +720,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
-    "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on").split()}
+    "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins").split()}
 
 
 def build(name, parent=None):

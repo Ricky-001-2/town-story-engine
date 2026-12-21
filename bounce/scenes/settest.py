@@ -8,7 +8,8 @@ def build():
     name = os.environ.get("SET", "school_hall")
     S = anim.Scene("settest_" + name, duration=6 / 24, set_name=name)
     if os.environ.get("LOOK"):                 # LOOK=dusk|night|day: test a set under another look
-        S.look = os.environ["LOOK"]
+        v = os.environ["LOOK"]
+        S.look = __import__("json").loads(v) if v.startswith("{") else v   # or a JSON dict of look overrides
     leo = S.actor("leo", avatar="red", x=0.0, y=0.0, yaw=0)
     mia = S.actor("mia", avatar="mia", x=2.5, y=0.5, yaw=-30)
     crowd.walkers(S, 0.0, 1.0, n=5, seed=3)

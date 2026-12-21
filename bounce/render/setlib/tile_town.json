@@ -1,0 +1,10 @@
+{
+  "use": "town square where the whole ground is coloured floor tiles (4-stud grid, centres on multiples of 4); look {\"red\": [[x,y]], \"holes\": [[x,y]], \"gold\": [[x,y]], \"flip\": true, \"mansion\": true, \"fence\": false}",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-20, -3, 22, 8],
+  "regions": [],
+  "lanes": [[-70, 0.5, 70, 0.5]],
+  "spots": [[-14, 10, 200], [16, 11, 160]]
+}

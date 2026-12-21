@@ -349,15 +349,19 @@ def _make_hole(aname):
     vs = [(0.0, 0.0, 0.0)] + [(R * math.cos(2 * math.pi * k / n) * rng.uniform(0.9, 1.1),
                                 R * math.sin(2 * math.pi * k / n) * rng.uniform(0.9, 1.1), 0.0) for k in range(n)]
     fs = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)]
+    square = SET_NAME == "tile_town"                       # a dropped floor tile: a clean black square, no chunks
+    if square:
+        vs = [(0.0, 0.0, 0.0), (1, 1, 0.0), (-1, 1, 0.0), (-1, -1, 0.0), (1, -1, 0.0)]
+        fs = [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1)]
     pit.from_pydata(vs, [], fs)
-    pit.materials.append(bsets.mat("pit", "#1b1512", 0.95))
+    pit.materials.append(bsets.mat("pit_sq" if square else "pit", "#050506" if square else "#1b1512", 0.95))
     po = bpy.data.objects.new("pit", pit)
     scene.collection.objects.link(po)
     po.parent = root
     po.location = (0, 0, 0.03)
     objs = [po]
     rim = [bsets.mat("rim_a", "#8a7f78", 0.85), bsets.mat("rim_b", "#5c534d", 0.85)]
-    for k in range(14):                                   # broken floor chunks tilted around the edge
+    for k in range(0 if square else 14):                  # broken floor chunks tilted around the edge
         a = 2 * math.pi * k / 14 + rng.uniform(-0.15, 0.15)
         me = bpy.data.meshes.new("chunk")
         sx, sy, sz = rng.uniform(0.18, 0.32), rng.uniform(0.12, 0.22), rng.uniform(0.06, 0.12)
@@ -589,7 +593,10 @@ def _apply_frame(scn, *_):
                 o.hide_render = not show
             if show:
                 rad = 1.35 + 0.25 * min(1.0, depth / 2.0) + 0.25 * st.get("girth", 0.0)
-                root.location = (st["loc"][0], st["loc"][1], HOLE_Z.get((name, scn.frame_current), 0.0))
+                hx, hy = st["loc"][0], st["loc"][1]
+                if SET_NAME == "tile_town":                # the whole tile under them is gone
+                    rad, hx, hy = 1.9, round(hx / 4.0) * 4.0, round(hy / 4.0) * 4.0
+                root.location = (hx, hy, HOLE_Z.get((name, scn.frame_current), 0.0))
                 root.scale = (rad, rad, 1.0)
         if name in BUGS:
             _bug_update(name, st, vis, t_now)

@@ -118,8 +118,11 @@ def give(giver, taker, t, item, hold_from=None, hold_to=None):
     gx, gy = giver.value("root.x", t), giver.value("root.y", t)
     tx, ty = taker.value("root.x", t), taker.value("root.y", t)
     face_g = math.degrees(math.atan2(-(tx - gx), (ty - gy)))
-    giver.move(t - 0.7, 0.25, {"root.yaw": face_g}, ease="smooth")          # turn to each other first
-    taker.move(t - 0.6, 0.25, {"root.yaw": face_g + 180.0}, ease="smooth")
+    def near(a, target):                                                  # the short way round
+        cur = a.value("root.yaw", t)
+        return cur + ((target - cur + 180.0) % 360.0 - 180.0)
+    giver.move(t - 0.7, 0.25, {"root.yaw": near(giver, face_g)}, ease="smooth")          # turn to each other first
+    taker.move(t - 0.6, 0.25, {"root.yaw": near(taker, face_g + 180.0)}, ease="smooth")
     reach = {"rarm.swing": 88.0, "rarm.raise": -6.0}
     giver.move(t - 0.4, 0.3, reach, ease="smooth")
     taker.move(t - 0.2, 0.25, reach, ease="smooth")
