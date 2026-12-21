@@ -606,12 +606,74 @@ def finish_ribbon(k):
         k.box((0.45, 0.22, 0.45), (x * 1.1, 0.02, 4.3), "#111827" if x % 2 else "#ffffff", rough=0.6, bevel=0.0)
 
 
+def watch(k):
+    """Wrist watch around the arm (1 x 1 stud cross-section), face toward +y. Worn: grip at the wrist, no rotation."""
+    band = "#1f2937"
+    for (sx, sy, x, y) in ((1.14, 0.07, 0, 0.535), (1.14, 0.07, 0, -0.535), (0.07, 1.14, 0.535, 0), (0.07, 1.14, -0.535, 0)):
+        k.box((sx, sy, 0.3), (x, y, 0), band, bevel=0.01)
+    k.box((0.62, 0.1, 0.56), (0, 0.6, 0), "#d1d5db", rough=0.25, bevel=0.03)          # case
+    k.box((0.5, 0.04, 0.44), (0, 0.66, 0), "#22d3ee", emit=1.2, bevel=0.0)           # glowing screen
+    k.box((0.3, 0.02, 0.12), (0, 0.69, 0), "#0f172a", bevel=0.0)                     # the number
+
+
+def birthday_cake(k):
+    k.cyl(1.0, 0.12, (0, 0, 0.06), "#e5e7eb", bevel=0.03)                            # plate
+    k.cyl(0.85, 0.6, (0, 0, 0.42), "#fbcfe8", bevel=0.05)                            # cake
+    k.cyl(0.88, 0.12, (0, 0, 0.74), "#f472b6", bevel=0.04)                           # icing
+    k.cyl(0.6, 0.4, (0, 0, 0.98), "#fef3c7", bevel=0.05)                             # top tier
+    k.cyl(0.62, 0.1, (0, 0, 1.2), "#60a5fa", bevel=0.03)
+    for i, a in enumerate(range(0, 360, 60)):
+        x, y = 0.38 * math.cos(math.radians(a)), 0.38 * math.sin(math.radians(a))
+        k.cyl(0.04, 0.35, (x, y, 1.42), ("#facc15", "#34d399", "#f87171")[i % 3], bevel=0.0)
+        k.sphere(0.06, (x, y, 1.65), "#fde047", scale=(1, 1, 1.6), emit=3.0)        # flames
+
+
+def balloons(k):
+    cols = ("#ef4444", "#3b82f6", "#facc15", "#22c55e", "#a855f7")
+    for i, (x, y, z) in enumerate(((0, 0, 6.2), (-0.9, 0.2, 5.6), (0.9, -0.1, 5.8), (-0.4, -0.5, 6.9), (0.5, 0.4, 7.0))):
+        k.sphere(0.75, (x, y, z), cols[i % 5], scale=(1, 1, 1.2), rough=0.25)
+        k.box((0.03, 0.03, z - 0.9), (x * 0.5, y * 0.5, (z - 0.9) / 2), "#f8fafc", bevel=0.0)
+    k.box((0.5, 0.5, 0.3), (0, 0, 0.15), "#9ca3af", bevel=0.05)                      # weight
+
+
+def baby(k):
+    """A baby wrapped in a blue blanket, lying ACROSS the arm (length along x, head at +x), face up toward +y."""
+    k.box((1.7, 0.9, 0.85), (0, 0, 0.42), "#93c5fd", rough=0.9, bevel=0.3)              # blanket
+    k.box((0.75, 0.8, 0.75), (0.95, 0.1, 0.55), "#bfdbfe", rough=0.9, bevel=0.25)       # hood
+    k.box((0.6, 0.62, 0.6), (1.05, 0.3, 0.6), "#c68a5e", bevel=0.18)                    # head
+    for dx in (-0.13, 0.13):
+        k.box((0.09, 0.04, 0.09), (1.05 + dx, 0.62, 0.68), "#111827", bevel=0.0)          # eyes
+    k.box((0.16, 0.04, 0.05), (1.05, 0.62, 0.48), "#9f1239", bevel=0.0)                  # smile
+
+
+def photo(k):
+    """An old photo in a wooden frame, picture toward +y."""
+    k.box((1.3, 0.12, 1.6), (0, 0, 0.8), "#78350f", bevel=0.04)
+    k.box((1.05, 0.04, 1.35), (0, 0.07, 0.8), "#e7d3b0", bevel=0.0)                   # sepia paper
+    k.box((0.5, 0.03, 0.55), (0, 0.1, 0.95), "#c68a5e", bevel=0.0)                    # a face
+    k.box((0.6, 0.03, 0.4), (0, 0.1, 0.5), "#2563eb", bevel=0.0)                      # blue jacket
+
+
+def giant_watch(k):
+    """A wrist watch standing upright on its strap (the town's rule, giant): face toward +y, 2.4 x 0.7 x 8."""
+    k.box((1.3, 0.35, 2.6), (0, 0, 1.3), "#1f2937", bevel=0.08)                       # lower strap
+    k.box((1.3, 0.35, 2.6), (0, 0, 6.7), "#1f2937", bevel=0.08)                       # upper strap
+    for z in (0.7, 1.6):
+        k.box((1.0, 0.05, 0.12), (0, 0.19, z), "#9ca3af", bevel=0.0)                  # strap holes
+    k.box((2.4, 0.7, 2.8), (0, 0, 4.0), "#d1d5db", rough=0.25, bevel=0.2)             # case
+    k.box((2.0, 0.1, 2.3), (0, 0.33, 4.0), "#22d3ee", emit=1.6, bevel=0.0)            # glowing screen
+    k.box((0.25, 0.3, 0.45), (1.3, 0, 4.4), "#9ca3af", rough=0.3, bevel=0.05)          # crown
+    for (x, z, w, h) in ((-0.45, 4.0, 0.14, 1.2), (0.45, 4.0, 0.14, 1.2), (0, 4.55, 0.8, 0.14), (0, 3.45, 0.8, 0.14)):
+        k.box((w, 0.05, h), (x, 0.4, z), "#0f172a", bevel=0.0)                        # a big "0" on the screen
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "watch birthday_cake balloons baby photo giant_watch").split()}
 
 
 def build(name, parent=None):

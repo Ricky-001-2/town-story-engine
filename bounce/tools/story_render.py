@@ -109,12 +109,17 @@ if os.path.exists(cp):                         # show the spoken language
     c = json.load(open(cp, encoding="utf8"))
     words, times = c["words"], c["times"]
 caps = []
+hl_path = os.path.join(clip, "highlight.json")      # optional: words captioned in yellow (lowercase, no punctuation)
+hl = set(json.load(open(hl_path))) if os.path.exists(hl_path) else set()
 for k, w in enumerate(words):
     t0 = times[k][0]
     t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
     text = w.strip('".,!?;:¿¡').lower()
     if text:
-        caps.append([t0, t1, text, "word"])
+        caps.append([t0, t1, text, "word_hl" if text in hl else "word"])
+ov_path = os.path.join(clip, "overlays.json")     # optional: watch displays, sepia flashbacks, photo looks
+if os.path.exists(ov_path):
+    post.overlays(fdir, json.load(open(ov_path)), FPS)
 data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 

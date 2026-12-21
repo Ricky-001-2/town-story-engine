@@ -890,7 +890,9 @@
    "need": [
     "verb:photo",
     "prop:shelf_photo",
-    "held:camera"
+    "held:camera",
+    "held:photo",
+    "prop:photo"
    ]
   },
   {
@@ -994,6 +996,54 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "watch",
+    "watches"
+   ],
+   "need": [
+    "held:watch",
+    "prop:watch"
+   ]
+  },
+  {
+   "words": [
+    "photograph",
+    "photographs"
+   ],
+   "need": [
+    "held:photo",
+    "prop:photo",
+    "prop:shelf_photo"
+   ]
+  },
+  {
+   "words": [
+    "bakery"
+   ],
+   "need": [
+    "set:bakery_street"
+   ]
+  },
+  {
+   "words": [
+    "birthday"
+   ],
+   "need": [
+    "prop:birthday_cake",
+    "prop:balloons",
+    "held:watch"
+   ]
+  },
+  {
+   "words": [
+    "newborn",
+    "baby"
+   ],
+   "need": [
+    "held:baby"
    ]
   }
  ]

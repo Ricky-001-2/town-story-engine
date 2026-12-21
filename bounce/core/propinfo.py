@@ -24,6 +24,12 @@ PROPS = {
     "homework":     dict(size=(1.3, 1.7, 0.12), hand=True),
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item
     "camera":       dict(size=(1.0, 0.6, 0.65), hand=True),
+    "watch":        dict(size=(1.14, 1.2, 0.56), hand=True, grip=(0.0, 0.0, -0.55), hold_rot=(0.0, 0.0, 0.0)),
+    "baby":         dict(size=(2.2, 0.9, 0.9), hand=True, grip=(-0.4, -1.45, -1.0)),
+    "photo":        dict(size=(1.3, 0.12, 1.6), hand=True),
+    "birthday_cake": dict(size=(2.0, 2.0, 1.8)),
+    "balloons":     dict(size=(2.6, 2.0, 7.8)),
+    "giant_watch":  dict(size=(2.4, 0.7, 8.0)),
     # table / floor props
     "lamp":         dict(size=(1.4, 1.4, 3.2)),
     "lamp_broken":  dict(size=(3.0, 2.4, 0.6)),
@@ -90,6 +96,7 @@ SEATS = {
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
+    "bakery_street": {"bench": (0.0, -4.4, 0.0, 1.6)},
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
 

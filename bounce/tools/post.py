@@ -44,6 +44,8 @@ STYLES = {
 WORD_FONTS = [(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), (700, 100))] + TITLE_FONTS
 STYLES["word"] = dict(fonts=WORD_FONTS, cap=34.0 / 540, base=0.61, pitch=56 / 960, stroke=5.0 / 540, track=0.0,
                       wrap=0.9, color=(255, 255, 255), pop=True)
+# "word_hl": the same, in yellow, for the words a clip lists in highlight.json (the key words of the story)
+STYLES["word_hl"] = dict(STYLES["word"], color=(255, 214, 10))
 _font_cache = {}
 
 
@@ -223,3 +225,105 @@ def sheet(fdir, out, fps, per=None, cols=6, w=180):
 def encode(fdir, mp4, fps):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(fdir, "%04d.png"),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "medium", mp4], check=True)
+
+
+# ------------------------------------------------------------------ overlays (overlays.json in a clip folder)
+# [{"kind": "watch", "t0", "t1", "text": "82 YEARS", "color": "#4ade80"}   big glowing watch display, top middle
+#  {"kind": "sepia", "t0", "t1"}                                          old-film flashback look
+#  {"kind": "photo", "t0", "t1"}]                                         the picture becomes an old photograph
+def _watch_display(img, text, color, k, flicker=False):
+    W, H = img.size
+    s = min(1.0, 0.7 + 0.3 * (1 - (1 - min(1.0, k / 4.0)) ** 2))          # pop-in over 4 frames
+    cw, ch = int(W * 0.62 * s), int(W * 0.30 * s)
+    cx, cy = W // 2, int(H * 0.165)
+    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    sw = int(cw * 0.5)
+    d.rounded_rectangle([cx - sw // 2, cy - int(ch * 0.85), cx + sw // 2, cy + int(ch * 0.72)], radius=int(W * 0.03),
+                        fill=(31, 41, 55, 255))
+    r = int(W * 0.045)
+    d.rounded_rectangle([cx - cw // 2, cy - ch // 2, cx + cw // 2, cy + ch // 2], radius=r, fill=(209, 213, 219, 255),
+                        outline=(17, 24, 39, 255), width=max(3, W // 160))
+    m = int(W * 0.022)
+    d.rounded_rectangle([cx - cw // 2 + m, cy - ch // 2 + m, cx + cw // 2 - m, cy + ch // 2 - m], radius=r - m // 2,
+                        fill=(8, 12, 22, 255))
+    rgb = tuple(int(color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    if flicker and (k // 2) % 2:
+        rgb = tuple(int(v * 0.55) for v in rgb)
+    path = os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf")
+    size = int(ch * 0.46)
+    f = ImageFont.truetype(path, size)
+    try:
+        f.set_variation_by_axes([700, 100])
+    except Exception:
+        pass
+    while d.textlength(text, font=f) > cw - 4 * m and size > 10:
+        size -= 2
+        f = ImageFont.truetype(path, size)
+        try:
+            f.set_variation_by_axes([700, 100])
+        except Exception:
+            pass
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).text((cx, cy), text, font=f, fill=rgb + (255,), anchor="mm")
+    lay.alpha_composite(glow.filter(ImageFilter.GaussianBlur(W * 0.012)))
+    lay.alpha_composite(glow)
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([cx - cw // 2, cy - ch // 2 + W // 90, cx + cw // 2, cy + ch // 2 + W // 90],
+                                             radius=r, fill=(0, 0, 0, 110))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(W * 0.015)))
+    img.alpha_composite(lay)
+
+
+def _sepia(img, strength=1.0):
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
+    g = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    sep = np.stack([g * 1.07 + 18, g * 0.92 + 8, g * 0.72 - 6], -1)
+    out = a * (1 - strength) + sep * strength
+    H, W = g.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    v = 1 - 0.55 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) ** 1.2 * 0.5
+    out *= v[..., None]
+    rng = np.random.default_rng(int(g.sum()) % 99991)
+    out += rng.normal(0, 6, out.shape[:2])[..., None]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def _photo(img):
+    W, H = img.size
+    pic = _sepia(img, 0.8)
+    bg = Image.new("RGBA", (W, H), (58, 38, 24, 255))                      # a dark wooden table
+    a = np.asarray(bg).astype(np.int16)
+    rng = np.random.default_rng(7)
+    a[..., :3] += (rng.normal(0, 7, (H, 1)) + rng.normal(0, 3, (H, W)))[..., None].astype(np.int16)
+    bg = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    pw, ph = int(W * 0.80), int(H * 0.62)
+    inner = pic.resize((pw, ph)).crop((0, 0, pw, ph))
+    card = Image.new("RGBA", (pw + W // 18, ph + W // 7), (240, 230, 210, 255))
+    card.paste(inner, (W // 36, W // 36))
+    card = card.rotate(-3, resample=Image.BICUBIC, expand=True)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    x, y = (W - card.size[0]) // 2, (H - card.size[1]) // 2 - H // 40
+    sh.paste((0, 0, 0, 140), (x + 14, y + 18, x + card.size[0] + 14, y + card.size[1] + 18))
+    bg.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18)))
+    bg.alpha_composite(card, (x, y))
+    return bg
+
+
+def overlays(fdir, items, fps):
+    if not items:
+        return
+    for f in sorted(glob.glob(os.path.join(fdir, "*.png"))):
+        t = (int(os.path.basename(f)[:-4]) - 1) / fps
+        live = [o for o in items if o["t0"] <= t + 1e-6 < o["t1"]]
+        if not live:
+            continue
+        img = Image.open(f).convert("RGBA")
+        for o in sorted(live, key=lambda o: o["kind"] == "watch"):          # looks first, the display on top
+            if o["kind"] == "sepia":
+                img = _sepia(img)
+            elif o["kind"] == "photo":
+                img = _photo(img)
+            elif o["kind"] == "watch":
+                _watch_display(img, o["text"], o.get("color", "#22d3ee"), (t - o["t0"]) * fps, o.get("flicker", False))
+        img.convert("RGB").save(f)

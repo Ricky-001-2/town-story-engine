@@ -1,0 +1,10 @@
+{
+  "use": "a sunny town shopping street: the bakery with a bench in front, brick shops, sidewalk; also any town street scene",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-30, -6, 30, 5],
+  "regions": [[[-900, 6, 900, 22], "concrete"]],
+  "lanes": [[-70, -2.5, 70, -2.5], [-70, 3.0, 70, 3.0]],
+  "spots": [[-18, -3.5, 20], [-15.5, -4.0, -50], [18, -3.0, -20], [21, -2.0, 140]]
+}
