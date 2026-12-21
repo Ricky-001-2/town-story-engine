@@ -99,7 +99,8 @@
     "lamp"
    ],
    "need": [
-    "prop:lamp"
+    "prop:lamp",
+    "set:lamp_park"
    ]
   },
   {
@@ -400,7 +401,8 @@
    ],
    "need": [
     "set:park",
-    "set:playground"
+    "set:playground",
+    "set:lamp_park"
    ]
   },
   {
@@ -442,7 +444,8 @@
    ],
    "need": [
     "prop:slide",
-    "verb:slide_down"
+    "verb:slide_down",
+    "set:lamp_park"
    ]
   },
   {
@@ -576,7 +579,8 @@
    ],
    "need": [
     "bug:antennae",
-    "verb:pop"
+    "verb:pop",
+    "set:lamp_park"
    ]
   },
   {
@@ -925,7 +929,8 @@
    ],
    "need": [
     "set:maze_gate",
-    "prop:maze_door"
+    "prop:maze_door",
+    "set:lamp_park"
    ]
   },
   {
@@ -1044,6 +1049,37 @@
    ],
    "need": [
     "held:baby"
+   ]
+  },
+  {
+   "words": [
+    "streetlight",
+    "streetlights",
+    "lamps"
+   ],
+   "need": [
+    "set:lamp_park",
+    "prop:lamp"
+   ]
+  },
+  {
+   "words": [
+    "dinosaur",
+    "night-light"
+   ],
+   "need": [
+    "held:dino_light",
+    "held:dino_light_on"
+   ]
+  },
+  {
+   "words": [
+    "glow",
+    "glowed"
+   ],
+   "need": [
+    "held:dino_light_on",
+    "creature:lampman"
    ]
   }
  ]

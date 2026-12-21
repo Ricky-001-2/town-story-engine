@@ -30,6 +30,8 @@ PROPS = {
     "birthday_cake": dict(size=(2.0, 2.0, 1.8)),
     "balloons":     dict(size=(2.6, 2.0, 7.8)),
     "giant_watch":  dict(size=(2.4, 0.7, 8.0)),
+    "dino_light":   dict(size=(0.9, 1.0, 1.1), hand=True),
+    "dino_light_on": dict(size=(0.9, 1.0, 1.1), hand=True),
     # table / floor props
     "lamp":         dict(size=(1.4, 1.4, 3.2)),
     "lamp_broken":  dict(size=(3.0, 2.4, 0.6)),

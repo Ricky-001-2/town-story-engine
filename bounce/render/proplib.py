@@ -667,13 +667,46 @@ def giant_watch(k):
         k.box((w, 0.05, h), (x, 0.4, z), "#0f172a", bevel=0.0)                        # a big "0" on the screen
 
 
+def _dino(k, on):
+    """A little dinosaur night light (Pip's), standing on z = 0, facing +y. on: glows green and lights the ground
+    around it (a point light), the 'tiny circle of light' the Lamp Man can't step into."""
+    body = "#86efac" if on else "#6fbf8a"
+    em = 3.0 if on else 0.0
+    k.box((0.9, 0.5, 0.18), (0, 0, 0.09), "#f8fafc", bevel=0.05)                       # base
+    k.sphere(0.36, (0, 0, 0.5), body, scale=(1.0, 0.8, 0.85), emit=em)                  # body
+    k.sphere(0.22, (0.05, 0.28, 0.88), body, scale=(0.9, 1.1, 0.9), emit=em)            # head
+    k.box((0.12, 0.42, 0.12), (0, -0.42, 0.38), body, rot=(-25, 0, 0), emit=em, bevel=0.03)   # tail
+    for j, z in enumerate((0.78, 0.66, 0.52)):
+        k.box((0.08, 0.14, 0.16), (0, -0.12 - 0.13 * j, z + 0.08), "#facc15" if on else "#d9b84a",
+              emit=em * 0.8, bevel=0.02)                                                 # back spikes
+    for sx in (-1, 1):
+        k.box((0.06, 0.03, 0.06), (sx * 0.09, 0.5, 0.95), "#111827", bevel=0.0)          # eyes
+    if on:
+        L = bpy.data.lights.new("dino_glow", "POINT")
+        L.energy = 900.0
+        L.color = (0.55, 1.0, 0.6)
+        L.shadow_soft_size = 0.4
+        ob = bpy.data.objects.new("dino_glow", L)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent = k.root
+        ob.location = (0, 0.3, 0.9)
+
+
+def dino_light(k):
+    _dino(k, False)
+
+
+def dino_light_on(k):
+    _dino(k, True)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
-    "watch birthday_cake balloons baby photo giant_watch").split()}
+    "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on").split()}
 
 
 def build(name, parent=None):

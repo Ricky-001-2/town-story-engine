@@ -1,0 +1,10 @@
+{
+  "use": "park playground at night under three tall streetlights that go out one by one (look {\"lamps\": n}); slide, sandbox, park gate",
+  "look": "night",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-20, -3, 22, 8],
+  "regions": [[[-200, -3, 200, 3], "concrete"]],
+  "lanes": [[-70, 0.5, 70, 0.5]],
+  "spots": [[-14, 10, 200], [16, 11, 160]]
+}

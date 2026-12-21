@@ -8,6 +8,8 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   queen       the Cootie Queen: crowned, angry face, purple-spotted, big wings; use scale 3.5-4.5
   dog         a friendly brown dog with floppy ears and a red collar (scale 0.8)
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
+  lampman     the Lamp Man: tall, thin, long coat, a broken streetlight for a head, glowing white eyes
+              ("lampman[:reach]"); about 13 studs tall at scale 1
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
 Used through the turkey/creature system: plan beat "turkeys": [{"id": "q", "style": "queen", "scale": 4, ...}].
@@ -16,7 +18,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "lampman")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -194,6 +196,62 @@ def gatekeeper(k, pose="down", red=False):
             piv.rotation_euler = (math.radians(6), math.radians(sx * 6), 0)
 
 
+def lampman(k, pose="down"):
+    """The Lamp Man (lights out, 2026-12-21): a tall thin figure in a long dark coat, a broken streetlight lantern
+    for a head (cracked glass, two glowing white eyes inside) and long thin arms with long fingers. About 13 studs
+    tall at scale 1 (two kids). pose: "down" (arms hanging, fingers past the knees) or "reach" (arms forward)."""
+    import bpy
+    coat, coat2, iron, glass = "#14161d", "#1d2029", "#2a2f3a", "#3b4352"
+    eye = "#f4f7ff"
+    for sx in (-1, 1):                                                                    # thin legs + shoes
+        k.box((0.55, 0.6, 3.6), (sx * 0.45, 0, 1.8), coat2, rough=0.8, bevel=0.06)
+        k.box((0.7, 1.0, 0.35), (sx * 0.45, 0.2, 0.18), "#0b0c10", rough=0.6, bevel=0.06)
+    k.box((2.1, 1.1, 1.4), (0, 0, 4.0), coat, rough=0.85, bevel=0.1)                     # coat skirt
+    k.box((1.9, 1.0, 4.2), (0, 0, 6.6), coat, rough=0.85, bevel=0.12)                     # long thin body
+    k.box((0.12, 0.05, 3.8), (0, 0.52, 6.0), "#2c3140", rough=0.6, bevel=0.0)             # coat seam
+    for z in (5.0, 6.2, 7.4):
+        k.cyl(0.09, 0.05, (0, 0.55, z), "#565d6e", rot=(90, 0, 0), bevel=0.0)             # buttons
+    k.box((2.6, 1.1, 0.5), (0, 0, 8.6), coat2, rough=0.8, bevel=0.12)                     # bony shoulders
+    k.box((0.45, 0.45, 1.0), (0, 0, 9.3), iron, rough=0.5, bevel=0.05)                    # neck = lamp post
+    k.box((2.2, 2.0, 0.35), (0, 0, 9.9), iron, rough=0.45, bevel=0.06)                    # lantern base
+    k.box((1.9, 1.7, 1.9), (0, 0, 11.0), glass, rough=0.15, bevel=0.04)                   # dark cracked glass
+    for sx in (-1, 1):
+        k.box((0.15, 1.75, 1.95), (sx * 1.0, 0, 11.0), iron, rough=0.45, bevel=0.03)      # frame bars
+        k.box((0.45, 0.1, 0.32), (sx * 0.45, 0.9, 11.15), eye, emit=14.0, rough=0.3, bevel=0.03)   # eyes
+    k.box((1.95, 0.15, 0.15), (0, 0.88, 12.0), iron, rough=0.45, bevel=0.02)
+    k.box((1.6, 0.06, 0.06), (0.2, 0.88, 10.55), "#8a93a6", rot=(0, 25, 0), rough=0.4, bevel=0.0)   # crack
+    k.box((0.7, 0.06, 0.06), (-0.5, 0.88, 11.6), "#8a93a6", rot=(0, -40, 0), rough=0.4, bevel=0.0)
+    k.box((2.4, 2.2, 0.4), (0, 0, 12.15), iron, rough=0.45, bevel=0.06)                   # lantern roof
+    k.cyl(0.9, 0.5, (0, 0, 12.6), iron, r2=0.15, sides=4, rough=0.45, bevel=0.03)
+    L = bpy.data.lights.new("lampman_glow", "POINT")                                      # eye glow on his coat
+    L.energy = 60.0
+    L.color = (0.85, 0.9, 1.0)
+    L.shadow_soft_size = 0.3
+    gl = bpy.data.objects.new("lampman_glow", L)
+    bpy.context.scene.collection.objects.link(gl)
+    gl.parent = k.root
+    gl.location = (0, 1.6, 11.1)
+    for sx, nm in ((-1, "L"), (1, "R")):                                                  # long thin arms
+        piv = bpy.data.objects.new("lm_arm_" + nm, None)
+        bpy.context.scene.collection.objects.link(piv)
+        piv.parent = k.root
+        piv.location = (sx * 1.25, 0.0, 8.55)
+        parts = [k.box((0.45, 0.45, 3.2), (0, 0, -1.6), coat2, rough=0.8, bevel=0.06),
+                 k.box((0.4, 0.4, 2.8), (0, 0, -4.5), coat2, rough=0.8, bevel=0.06),
+                 k.box((0.55, 0.3, 0.55), (0, 0, -6.1), "#9aa0ac", rough=0.6, bevel=0.06)]   # pale hand
+        for j, dx in enumerate((-0.2, 0.0, 0.2)):                                         # long thin fingers
+            parts.append(k.box((0.09, 0.09, 1.3 + 0.15 * (j == 1)), (dx, 0, -7.0 - 0.07 * (j == 1)), "#9aa0ac",
+                               rough=0.6, bevel=0.0))
+        for o in parts:
+            loc = o.location.copy()
+            o.parent = piv
+            o.location = loc
+        if pose == "reach":
+            piv.rotation_euler = (math.radians(88), 0, math.radians(sx * 4))
+        else:
+            piv.rotation_euler = (math.radians(4), math.radians(sx * 4), 0)
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -212,6 +270,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
+    elif style == "lampman":                         # "lampman", "lampman:reach"
+        lampman(k, pose="reach" if arg == "reach" else "down")
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc
