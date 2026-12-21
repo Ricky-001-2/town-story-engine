@@ -310,6 +310,12 @@ def _photo(img):
     return bg
 
 
+def _dim(img, level):
+    """Darken the whole frame (a lamp flicker or blackout), keeping a little blue so it reads as night."""
+    a = int(round(255 * (1.0 - level)))
+    img.alpha_composite(Image.new("RGBA", img.size, (4, 6, 18, a)))
+
+
 def overlays(fdir, items, fps):
     if not items:
         return
@@ -326,4 +332,6 @@ def overlays(fdir, items, fps):
                 img = _photo(img)
             elif o["kind"] == "watch":
                 _watch_display(img, o["text"], o.get("color", "#22d3ee"), (t - o["t0"]) * fps, o.get("flicker", False))
+            elif o["kind"] == "dim":                # lights flicker / blackout: {"kind": "dim", "t0", "t1", "level": 0.3}
+                _dim(img, o.get("level", 0.3))
         img.convert("RGB").save(f)

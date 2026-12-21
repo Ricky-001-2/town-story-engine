@@ -671,7 +671,7 @@ def _dino(k, on):
     """A little dinosaur night light (Pip's), standing on z = 0, facing +y. on: glows green and lights the ground
     around it (a point light), the 'tiny circle of light' the Lamp Man can't step into."""
     body = "#86efac" if on else "#6fbf8a"
-    em = 3.0 if on else 0.0
+    em = 6.0 if on else 0.0
     k.box((0.9, 0.5, 0.18), (0, 0, 0.09), "#f8fafc", bevel=0.05)                       # base
     k.sphere(0.36, (0, 0, 0.5), body, scale=(1.0, 0.8, 0.85), emit=em)                  # body
     k.sphere(0.22, (0.05, 0.28, 0.88), body, scale=(0.9, 1.1, 0.9), emit=em)            # head
@@ -683,7 +683,7 @@ def _dino(k, on):
         k.box((0.06, 0.03, 0.06), (sx * 0.09, 0.5, 0.95), "#111827", bevel=0.0)          # eyes
     if on:
         L = bpy.data.lights.new("dino_glow", "POINT")
-        L.energy = 900.0
+        L.energy = 2500.0
         L.color = (0.55, 1.0, 0.6)
         L.shadow_soft_size = 0.4
         ob = bpy.data.objects.new("dino_glow", L)

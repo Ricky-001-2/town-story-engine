@@ -201,7 +201,7 @@ def lampman(k, pose="down"):
     for a head (cracked glass, two glowing white eyes inside) and long thin arms with long fingers. About 13 studs
     tall at scale 1 (two kids). pose: "down" (arms hanging, fingers past the knees) or "reach" (arms forward)."""
     import bpy
-    coat, coat2, iron, glass = "#14161d", "#1d2029", "#2a2f3a", "#3b4352"
+    coat, coat2, iron, glass = "#3b4257", "#4a5269", "#59606e", "#5d6b85"
     eye = "#f4f7ff"
     for sx in (-1, 1):                                                                    # thin legs + shoes
         k.box((0.55, 0.6, 3.6), (sx * 0.45, 0, 1.8), coat2, rough=0.8, bevel=0.06)
@@ -217,14 +217,24 @@ def lampman(k, pose="down"):
     k.box((1.9, 1.7, 1.9), (0, 0, 11.0), glass, rough=0.15, bevel=0.04)                   # dark cracked glass
     for sx in (-1, 1):
         k.box((0.15, 1.75, 1.95), (sx * 1.0, 0, 11.0), iron, rough=0.45, bevel=0.03)      # frame bars
-        k.box((0.45, 0.1, 0.32), (sx * 0.45, 0.9, 11.15), eye, emit=14.0, rough=0.3, bevel=0.03)   # eyes
+        k.box((0.5, 0.1, 0.36), (sx * 0.45, 0.9, 11.15), eye, emit=25.0, rough=0.3, bevel=0.03)   # eyes
     k.box((1.95, 0.15, 0.15), (0, 0.88, 12.0), iron, rough=0.45, bevel=0.02)
     k.box((1.6, 0.06, 0.06), (0.2, 0.88, 10.55), "#8a93a6", rot=(0, 25, 0), rough=0.4, bevel=0.0)   # crack
     k.box((0.7, 0.06, 0.06), (-0.5, 0.88, 11.6), "#8a93a6", rot=(0, -40, 0), rough=0.4, bevel=0.0)
     k.box((2.4, 2.2, 0.4), (0, 0, 12.15), iron, rough=0.45, bevel=0.06)                   # lantern roof
     k.cyl(0.9, 0.5, (0, 0, 12.6), iron, r2=0.15, sides=4, rough=0.45, bevel=0.03)
+    for (lx, ly, lz, e) in ((0, 7.0, 7.0, 1800.0), (-5.0, -3.0, 9.0, 900.0)):          # cold key + rim: he reads at night
+        Lk = bpy.data.lights.new("lampman_key", "POINT")
+        Lk.energy = e
+        Lk.color = (0.62, 0.72, 1.0)
+        Lk.shadow_soft_size = 3.0
+        Lk.use_shadow = False
+        ok_ = bpy.data.objects.new("lampman_key", Lk)
+        bpy.context.scene.collection.objects.link(ok_)
+        ok_.parent = k.root
+        ok_.location = (lx, ly, lz)
     L = bpy.data.lights.new("lampman_glow", "POINT")                                      # eye glow on his coat
-    L.energy = 60.0
+    L.energy = 120.0
     L.color = (0.85, 0.9, 1.0)
     L.shadow_soft_size = 0.3
     gl = bpy.data.objects.new("lampman_glow", L)

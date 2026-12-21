@@ -622,7 +622,8 @@ def build_beat(plan, i):
             if on == "floor":
                 st_ = dict(h=0.0)
             else:
-                st_ = propinfo.seat(b.get("set", "baseplate"), on, S.props)
+                st_ = propinfo.seat(b.get("set", "baseplate"), on,     # beat props too: they are added after actions
+                                    list(S.props) + [p_ for p_ in b.get("props", []) if p_.get("prop") and p_.get("pos")])
             st_["box"] = False
             done = SI.sit(a, t, seat=st_, scene=S, face=d.get("face"))
             if on.startswith("swing"):
@@ -858,9 +859,14 @@ def build_beat(plan, i):
                 px.extra = False
                 SI.hold(px, 0.0, dur, kind="dead")
                 subj = px
-                # a spot is usually a small creature: frame it wide from chest height (never inside it)
-                sh = dict(sh, size="medium" if sh.get("size") in ("close", None) else sh["size"],
-                          height="chest" if sh.get("height") == "ground" else sh.get("height", "chest"))
+                if on.get("z"):                      # a raised spot: the head of something tall (the Lamp Man)
+                    def _lift(actor, t, z=float(on["z"])):
+                        return {"root.z": z}
+                    px.layer(_lift)
+                else:
+                    # a spot is usually a small creature: frame it wide from chest height (never inside it)
+                    sh = dict(sh, size="medium" if sh.get("size") in ("close", None) else sh["size"],
+                              height="chest" if sh.get("height") == "ground" else sh.get("height", "chest"))
             else:
                 def _res(n):                          # "prop:<name>" frames a prop (pos + size) like an actor
                     if isinstance(n, str) and n.startswith("prop:"):

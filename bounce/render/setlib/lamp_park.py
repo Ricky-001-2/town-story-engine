@@ -28,7 +28,12 @@ def build(rng, lk):
     import bpy
     n = int(lk.get("lamps", 4))
     lit = set(LAMPS[len(LAMPS) - n:]) if n > 0 else set()
-    K.park(rng, lk)
+    orig = K.place                                     # the park without its own lanterns: only our 4 streetlights
+    K.place = lambda key, *a, **k: None if key in ("lamp", "picnic", "park_bench", "bin") else orig(key, *a, **k)
+    try:
+        K.park(rng, lk)
+    finally:
+        K.place = orig
     _lib("sandbox", 0.0, -12.0, 0, 1.1)
     _lib("slide", -15.0, -10.0, 20)
     _lib("jungle_gym", 26.0, -12.0, -15, 1.1)

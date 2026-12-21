@@ -110,10 +110,11 @@ def seat(set_name, name, props=()):
         k = int(name[5:] or 1) - 1
         for p in props:
             if p.get("prop") == "swing_set":
-                ox, oy = SWING_SEATS[k]
+                sc = float(p.get("scale", 1.0))     # a scaled swing set (1.3: two kids side by side, no overlap)
+                ox, oy = SWING_SEATS[k][0] * sc, SWING_SEATS[k][1] * sc
                 c, s = math.cos(math.radians(p.get("yaw", 0))), math.sin(math.radians(p.get("yaw", 0)))
                 x, y = p["pos"][0] + ox * c - oy * s, p["pos"][1] + ox * s + oy * c
-                return dict(x=x, y=y, yaw=p.get("yaw", 0), h=1.66)
+                return dict(x=x, y=y, yaw=p.get("yaw", 0), h=1.66 * sc)
         raise ValueError("sit on %r: the beat has no swing_set prop" % name)
     x, y, yaw, h = SEATS[set_name][name]
     return dict(x=x, y=y, yaw=yaw, h=h)
