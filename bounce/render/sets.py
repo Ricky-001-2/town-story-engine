@@ -897,15 +897,17 @@ def _baseplate_set(rng, night):
             point((x, y, 1.6), "#ff5ae0", 900.0, 0.3)
 
 
-def _driveway_set(rng):
+def _driveway_set(rng, lk=None):
     """Suburban driveway. Actors around the origin on the driveway, facing +y (camera side). The house is behind
-    them (-y), the street in front (+y)."""
+    them (-y), the street in front (+y). look "snow": true covers the yard and roofs in snow (winter)."""
+    snowy = bool((lk or {}).get("snow"))
     Bm = Batch("ground")
-    lawn = grass_mat("lawn")
-    concrete = concrete_mat("concrete", "#bdb6c0")
+    lawn = _noise_mat("snowlawn", "#eef3fa", "#dde6f2", scale=40.0, rough=0.8, bump=0.25) if snowy else grass_mat("lawn")
+    concrete = concrete_mat("concrete", "#d9dce3" if snowy else "#bdb6c0")
     asphalt = asphalt_mat("asphalt")
     sidewalk = concrete_mat("sidewalk", "#d0cdd4")
-    mulch = _noise_mat("mulch", "#6a3626", "#7d4430", scale=90.0, rough=0.95, bump=0.4)
+    mulch = (_noise_mat("mulch", "#e6edf6", "#d5dfec", scale=90.0, rough=0.9, bump=0.3) if snowy else
+             _noise_mat("mulch", "#6a3626", "#7d4430", scale=90.0, rough=0.95, bump=0.4))
     yellow = mat("yline", "#f2c230", 0.6)
     white = mat("white", "#f4f4f2", 0.55)
     plane("lawn", -900, -900, 900, 900, 0.0, lawn)
@@ -928,7 +930,8 @@ def _driveway_set(rng):
     # ---- the house: a garage block with a front-facing brick gable (groceries f91) + a living wing on screen-left
     brick = _brick_mat()
     trim = mat("trim", "#f2f0ec", 0.6)
-    roofm = _noise_mat("roof", "#4f4a52", "#5d5860", scale=120.0, rough=0.9, bump=0.3)
+    roofm = (_noise_mat("snowroof", "#f2f6fc", "#e2e9f3", scale=60.0, rough=0.8, bump=0.2) if snowy else
+             _noise_mat("roof", "#4f4a52", "#5d5860", scale=120.0, rough=0.9, bump=0.3))
     door = mat("door", "#7a3a2a", 0.6)
     glass = mat("glass", "#9cc8e8", 0.12, emit=0.15, spec=0.8)
     y0 = -26.0
@@ -1034,7 +1037,7 @@ def build(name, scene, look=None):
         sun(s["energy"], s["elev"], s["az"], s["color"], s["angle"], s.get("shadow", True))
     base = name[:-6] if name.endswith("_night") and name != "baseplate_night" else name
     if base == "driveway":
-        _driveway_set(rng)
+        _driveway_set(rng, lk)
     elif base in SCHOOL_SETS:
         import sets_school
         sets_school.build(base, rng, lk)

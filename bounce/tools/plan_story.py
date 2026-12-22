@@ -875,6 +875,10 @@ def build_beat(plan, i):
                             if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
                                 return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
+                    if isinstance(n, dict):           # a spot inside a list: a thing standing there, as tall as
+                        z = float(n.get("z", 0.0))    # the stand-in a lone spot would use (a kid lifted by z)
+                        return dict(pos=(n["x"], n["y"], 0.0), size=(3.0, 3.0, z + 5.2),
+                                    yaw=n.get("yaw", 0))
                     return actors[n]
                 subj = [_res(n) for n in on] if isinstance(on, list) else (_res(on) if on else group)
             t = at(sh.get("at", 0.0))

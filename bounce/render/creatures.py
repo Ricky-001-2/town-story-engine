@@ -10,6 +10,10 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
   lampman     the Lamp Man: tall, thin, long coat, a broken streetlight for a head, glowing white eyes
               ("lampman[:reach]"); about 13 studs tall at scale 1
+  snowman     three snowballs, coal eyes and smile, carrot nose, stick arms, black top hat, red scarf; about
+              6.4 studs tall at scale 1. "snowman:evil" = glowing red eyes, a wide jagged grin, arms reaching
+              forward ("snowman:evil:noarms" etc. not needed); "snowman:#2563eb" = scarf in that colour
+  puddle      a melted snowman: flat slushy puddle with the coal, carrot, scarf and hat lying in it
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
 Used through the turkey/creature system: plan beat "turkeys": [{"id": "q", "style": "queen", "scale": 4, ...}].
@@ -18,7 +22,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "lampman")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "lampman", "snowman", "puddle")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -262,6 +266,70 @@ def lampman(k, pose="down"):
             piv.rotation_euler = (math.radians(4), math.radians(sx * 4), 0)
 
 
+def snowman(k, evil=False, scarf="#d6262e"):
+    """Snowman (snowmen video, 2026-12-22): three stacked snowballs, coal eyes, carrot nose, stick arms, top hat
+    and scarf; faces +y. evil: the coal eyes glow red, the mouth is a wide jagged grin and the stick arms reach
+    forward with twig fingers. About 6.4 studs tall at scale 1 (a bit taller than a kid)."""
+    import bpy
+    snow, shade = "#f4f8ff", "#dfe8f5"
+    k.sphere(1.45, (0, 0, 1.3), snow, scale=(1, 1, 0.92), rough=0.75)
+    k.sphere(1.1, (0, 0, 3.25), snow, scale=(1, 1, 0.95), rough=0.75)
+    k.sphere(0.85, (0, 0.05, 4.85), snow, rough=0.75)
+    for z in (2.85, 3.45):                                                               # coal buttons
+        k.sphere(0.13, (0, 1.06, z), "#151515", rough=0.6)
+    k.sphere(0.13, (0, 1.38, 1.55), "#151515", rough=0.6)
+    k.torus(0.82, 0.2, (0, 0.05, 4.12), scarf, rot=(0, 0, 0), rough=0.8)                 # scarf ring
+    k.box((0.42, 0.2, 1.2), (0.45, 0.95, 3.6), scarf, rot=(8, 0, -10), rough=0.8, bevel=0.06)   # scarf tail
+    k.cyl(0.95, 0.12, (0, 0.05, 5.55), "#1b1b1f", rough=0.5)                             # hat brim
+    k.cyl(0.6, 0.95, (0, 0.05, 6.05), "#1b1b1f", rough=0.5)                              # hat crown
+    k.cyl(0.62, 0.18, (0, 0.05, 5.7), "#7f1d1d", rough=0.5)                              # hat band
+    k.cyl(0.13, 0.75, (0, 1.2, 4.8), "#f07a1a", rot=(-90, 0, 0), r2=0.02, rough=0.5)    # carrot nose
+    if evil:
+        for sx in (-1, 1):
+            k.sphere(0.15, (sx * 0.3, 0.76, 5.12), "#ff2a1a", emit=4.0, rough=0.3)
+            k.sphere(0.06, (sx * 0.3, 0.9, 5.14), "#fff0d0", emit=6.0, rough=0.3)          # hot pupil
+            k.box((0.42, 0.1, 0.1), (sx * 0.3, 0.78, 5.38), "#151515", rot=(0, sx * 25, 0), bevel=0.03)  # angry brows
+        k.box((1.05, 0.18, 0.36), (0, 0.76, 4.55), "#2a0606", rot=(12, 0, 0), bevel=0.06)   # open grin
+        for i in range(7):                                                                    # jagged coal teeth
+            x = -0.45 + i * 0.15
+            k.cyl(0.07, 0.2, (x, 0.83, 4.69 if i % 2 else 4.42), "#f4f8ff", rot=(0 if i % 2 else 180, 0, 0),
+                  r2=0.0, sides=4, rough=0.6)
+        L = bpy.data.lights.new("snowman_glow", "POINT")
+        L.energy, L.color, L.shadow_soft_size = 12.0, (1.0, 0.15, 0.1), 0.3
+        gl = bpy.data.objects.new("snowman_glow", L)
+        bpy.context.scene.collection.objects.link(gl)
+        gl.parent = k.root
+        gl.location = (0, 1.5, 5.1)
+    else:
+        for sx in (-1, 1):
+            k.sphere(0.13, (sx * 0.3, 0.76, 5.1), "#151515", rough=0.5)
+        for i, a in enumerate((-50, -25, 0, 25, 50)):                                      # coal smile
+            r = math.radians(a)
+            k.sphere(0.07, (math.sin(r) * 0.4, 0.82, 4.62 + (1 - math.cos(r)) * 0.4), "#151515", rough=0.5)
+    twig = "#5b3a1f"
+    for sx in (-1, 1):
+        if evil:
+            k.cyl(0.08, 2.0, (sx * 0.8, 1.55, 3.55), twig, rot=(-80, 0, sx * -15), sides=6)        # reaching
+            for d in (-20, 20):
+                k.cyl(0.05, 0.6, (sx * 1.0 + 0.1 * d / 20, 2.55, 3.7 + 0.08 * d / 20), twig,
+                      rot=(-80 + d, 0, sx * -15), sides=6)
+        else:
+            k.cyl(0.08, 2.0, (sx * 1.8, 0, 3.75), twig, rot=(0, sx * 60, 0), sides=6)
+            k.cyl(0.05, 0.55, (sx * 2.45, 0, 4.45), twig, rot=(0, sx * 20, 0), sides=6)
+
+
+def puddle(k):
+    """What is left of a melted snowman: a wide slushy puddle with its coal, carrot, scarf and hat."""
+    k.cyl(2.6, 0.08, (0, 0, 0.04), "#c9dcef", rough=0.08)
+    k.cyl(1.7, 0.14, (0.3, -0.2, 0.08), "#eef4fb", rough=0.6)
+    k.cyl(0.95, 0.12, (-1.2, 0.6, 0.12), "#1b1b1f", rot=(0, 8, 0), rough=0.5)
+    k.cyl(0.6, 0.95, (-1.2, 0.6, 0.55), "#1b1b1f", rot=(0, 8, 0), rough=0.5)
+    k.cyl(0.13, 0.75, (0.9, 1.0, 0.16), "#f07a1a", rot=(-90, 0, 40), r2=0.02, rough=0.5)
+    k.box((1.6, 0.42, 0.12), (0.4, -1.0, 0.12), "#d6262e", rot=(0, 0, 20), rough=0.8, bevel=0.04)
+    for x, y in ((1.4, -0.2), (-0.2, 1.2), (0.2, 0.3), (1.8, 0.7)):
+        k.sphere(0.13, (x, y, 0.13), "#151515", rough=0.6)
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -282,6 +350,11 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
     elif style == "lampman":                         # "lampman", "lampman:reach"
         lampman(k, pose="reach" if arg == "reach" else "down")
+    elif style == "snowman":                         # "snowman", "snowman:evil", "snowman:#2563eb" (scarf)
+        opts = arg.split(":") if arg else []
+        snowman(k, evil="evil" in opts, scarf=next((o for o in opts if o.startswith("#")), "#d6262e"))
+    elif style == "puddle":
+        puddle(k)
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc
