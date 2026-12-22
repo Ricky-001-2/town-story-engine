@@ -16,8 +16,11 @@ def build(rng, lk):
     plane("dr_floor", X0 - 30, Y0 - 30, X1 + 30, Y1 + 30, 0.0, planks)
     wall, wain = mat("dr_wall", "#f3d9a4", 0.8), mat("dr_wain", "#8c3b2a", 0.6)
     trim = mat("trim", "#fff8ec", 0.5)
-    sky = emit_mat("dr_window", "#ffd9a0", 1.6)
+    xmas, night = bool(lk.get("xmas")), bool(lk.get("night"))   # look {"xmas": true[, "night": true]}: Christmas
+    sky = emit_mat("dr_window_n", "#3b5bdb", 1.2) if night else emit_mat("dr_window", "#ffd9a0", 1.6)
     leaves = [mat("leaf%d" % i, c, 0.7) for i, c in enumerate(("#e2711d", "#c0392b", "#f4b400", "#a0522d"))]
+    if xmas:
+        leaves = [mat("tinsel%d" % i, c, 0.5) for i, c in enumerate(("#c81e1e", "#1f8a4c", "#facc15", "#1f8a4c"))]
 
     def wall_group(name, center, size, p, n, extra=None):
         B = Batch(name)
@@ -54,16 +57,16 @@ def build(rng, lk):
     for x in (-9.3, 9.3):
         for y in (-8.0, -4.0):
             T.box((x, y, 1.3), (0.5, 0.5, 2.6), wood)
-    party = bool(lk.get("party"))                   # look {"party": true}: a birthday party, no Thanksgiving food
-    T.box((0, -6.0, 3.02), (20.4, 5.4, 0.06), mat("tablecloth_p" if party else "tablecloth",
-                                                  "#f9a8d4" if party else "#e98a2e", 0.8))
+    party = bool(lk.get("party")) or xmas                   # look {"party": true}: a birthday party, no Thanksgiving food
+    T.box((0, -6.0, 3.02), (20.4, 5.4, 0.06), mat("tablecloth_x" if xmas else "tablecloth_p" if party else "tablecloth",
+                                                  "#b91c1c" if xmas else "#f9a8d4" if party else "#e98a2e", 0.8))
     T.box((0, -6.0, 3.06), (20.6, 1.4, 0.04), mat("runner", "#7a2e1d", 0.8))
     plate, gold = mat("plate", "#fbfbf8", 0.3), mat("gold", "#d4a017", 0.3)
     for x in range(-8, 9, 4):
         for y in (-7.8, -4.2):
             T.cone((x, y, 3.06), 0.75, 0.75, 0.06, plate, sides=16)
     ham, glaze = mat("ham", "#c9625a", 0.5), mat("ham_glaze", "#a8452e", 0.5)
-    for x in ((-8.0, 8.0) if party else ()):                                 # party hats
+    for x in ((-8.0, 8.0) if party and not xmas else ()):                                 # party hats
         T.cone((x, -6.0, 3.06), 0.45, 0.05, 1.2, mat("phat%d" % int(x), "#60a5fa" if x < 0 else "#facc15", 0.5), sides=10)
     if not party:
       T.cone((0, -6.0, 3.06), 1.4, 1.4, 0.08, gold, sides=20)                  # the ham (the last line)
@@ -84,6 +87,10 @@ def build(rng, lk):
         T.cone((x, y, 0.0), s, s * 0.95, s * 1.1, pumpkin, sides=10)
         T.box((x, y, s * 1.25), (0.2, 0.2, 0.4), mat("stem", "#4b6b2b", 0.6))
     T.build()
+    if xmas:                                                                 # tree (+ presents), back-left corner
+        K.place("16638069675", (-14.0, -9.5, 0.0), yaw=20, scale=0.42)
+        if lk.get("presents", True):
+            K.place("112611696733811", (-11.5, -8.2, 0.0), yaw=10, scale=0.35)
     S.point((0, -6.0, 7.0), "#ffcf8a", 600.0, 1.0)
     C = Batch("dr_ceiling")
     C.box((0, 0, H + 0.2), (X1 - X0 + 60, Y1 - Y0 + 60, 0.4), mat("ceiling", "#fbf6ee", 0.8))

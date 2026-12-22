@@ -1,0 +1,5 @@
+{"use": "town square, naughty list board, christmas, snow, winter, town plaza",
+ "look": "day", "surface": "concrete", "ambience": null,
+ "stage": [-16, -6, 16, 6],
+ "lanes": [[-60, 4.5, 60, 4.5], [-60, -6.5, 60, -6.5]],
+ "spots": [[-12, -4, 20], [-9, -5, -40], [11, -4.5, -20], [13, -3.5, 30]]}
