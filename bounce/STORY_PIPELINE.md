@@ -438,3 +438,13 @@ settings.json, e.g. edge `es-MX-JorgeNeural`; dubs also need `pip install faster
 
 Captions come from `captions.json` (the spoken language); `timings.json` keeps the source words so every `wN` still
 lands in its beat. Spanish runs ~15 % longer than English: expect the 1.25x speed cap.
+
+### The last slice (2026-12-22)
+
+- **Set `pizza_shop`**: inside Big Sal's. Counter behind the actors (y -6, top z 3.6) with a pizza and register,
+  brick oven screen-right (x 11, y -7) with a glowing mouth, front door on the left wall (x -15, y 2), shelves on the
+  back and side walls covered in pigeons. Look `{"pigeons": false}` empties the shelves.
+- **`bakery_street` look `{"pizza": true}`**: the bakery becomes BIG SAL'S PIZZA (red-and-white awning).
+- **`dining_room` look `{"party": true}`**: a birthday party. Pink tablecloth and party hats; no ham, pies or
+  pumpkins. Add `birthday_cake`, `pizza_box_open` and `balloons` props.
+- **Creature style `pigeon:cap`**: a pigeon wearing a red cap (the pizza guy after he poofs).

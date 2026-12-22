@@ -1,0 +1,9 @@
+{
+  "use": "inside a pizza shop / pizzeria: counter with a pizza, brick pizza oven, shelves (covered in pigeons unless look {\"pigeons\": false}), front door on the left wall",
+  "look": "room",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-9, -3, 9, 6],
+  "lanes": [],
+  "spots": [[-10, 4, 140], [10, 5, 200]]
+}

@@ -54,17 +54,22 @@ def build(rng, lk):
     for x in (-9.3, 9.3):
         for y in (-8.0, -4.0):
             T.box((x, y, 1.3), (0.5, 0.5, 2.6), wood)
-    T.box((0, -6.0, 3.02), (20.4, 5.4, 0.06), mat("tablecloth", "#e98a2e", 0.8))
+    party = bool(lk.get("party"))                   # look {"party": true}: a birthday party, no Thanksgiving food
+    T.box((0, -6.0, 3.02), (20.4, 5.4, 0.06), mat("tablecloth_p" if party else "tablecloth",
+                                                  "#f9a8d4" if party else "#e98a2e", 0.8))
     T.box((0, -6.0, 3.06), (20.6, 1.4, 0.04), mat("runner", "#7a2e1d", 0.8))
     plate, gold = mat("plate", "#fbfbf8", 0.3), mat("gold", "#d4a017", 0.3)
     for x in range(-8, 9, 4):
         for y in (-7.8, -4.2):
             T.cone((x, y, 3.06), 0.75, 0.75, 0.06, plate, sides=16)
     ham, glaze = mat("ham", "#c9625a", 0.5), mat("ham_glaze", "#a8452e", 0.5)
-    T.cone((0, -6.0, 3.06), 1.4, 1.4, 0.08, gold, sides=20)                  # the ham (the last line)
-    T.cone((0, -6.0, 3.12), 1.1, 0.7, 1.1, ham, sides=12)
-    T.cone((0, -6.0, 4.2), 0.7, 0.2, 0.35, glaze, sides=12)
-    for x, c in ((-5.0, "#d97b29"), (5.0, "#7b3f1c"), (-2.5, "#f1c27d"), (2.6, "#7cb342")):   # pies, dishes
+    for x in ((-8.0, 8.0) if party else ()):                                 # party hats
+        T.cone((x, -6.0, 3.06), 0.45, 0.05, 1.2, mat("phat%d" % int(x), "#60a5fa" if x < 0 else "#facc15", 0.5), sides=10)
+    if not party:
+      T.cone((0, -6.0, 3.06), 1.4, 1.4, 0.08, gold, sides=20)                  # the ham (the last line)
+      T.cone((0, -6.0, 3.12), 1.1, 0.7, 1.1, ham, sides=12)
+      T.cone((0, -6.0, 4.2), 0.7, 0.2, 0.35, glaze, sides=12)
+    for x, c in (() if party else ((-5.0, "#d97b29"), (5.0, "#7b3f1c"), (-2.5, "#f1c27d"), (2.6, "#7cb342"))):   # pies, dishes
         T.cone((x, -6.0, 3.06), 0.9, 0.9, 0.35, mat("dish%d" % int(x * 10), c, 0.5), sides=16)
     for x in (-7.5, 7.5):                                                    # candles
         T.box((x, -6.0, 3.6), (0.25, 0.25, 1.1), mat("candle", "#fff3e0", 0.5))
@@ -75,7 +80,7 @@ def build(rng, lk):
     T.build()
     T = Batch("pumpkins")
     pumpkin = mat("pumpkin", "#ef7d1a", 0.6)
-    for (x, y, s) in ((-15.5, -10.5, 1.3), (-14.0, -11.5, 0.9), (15.0, 8.5, 1.1), (-15.0, 8.0, 1.0)):
+    for (x, y, s) in () if party else ((-15.5, -10.5, 1.3), (-14.0, -11.5, 0.9), (15.0, 8.5, 1.1), (-15.0, 8.0, 1.0)):
         T.cone((x, y, 0.0), s, s * 0.95, s * 1.1, pumpkin, sides=10)
         T.box((x, y, s * 1.25), (0.2, 0.2, 0.4), mat("stem", "#4b6b2b", 0.6))
     T.build()

@@ -73,7 +73,8 @@ def build(rng, lk):
     # the bakery (x -9 .. 9)
     P = Batch("bs_bakery")
     cream, choc = mat("bs_cream", "#fff1d6", 0.8), mat("bs_choc", "#7c4a24", 0.6)
-    pink, pwhite = mat("bs_pink", "#f472b6", 0.6), mat("bs_pwhite", "#ffffff", 0.6)
+    pizza = bool(lk.get("pizza"))                     # Big Sal's pizza shop instead of the bakery
+    pink, pwhite = mat("bs_pink", "#dc2626" if pizza else "#f472b6", 0.6), mat("bs_pwhite", "#ffffff", 0.6)
     yf, h = -7.0, 16.0
     P.box((0, yf - 6.0, h / 2), (18.0, 12.0, h), cream)
     P.box((0, yf + 0.15, h + 0.3), (18.4, 0.9, 0.6), choc)
@@ -103,7 +104,7 @@ def build(rng, lk):
         P.box((x, yf + 0.06, 14.2), (3.0, 0.2, 2.2), pwhite)
         P.box((x, yf + 0.16, 14.2), (2.5, 0.1, 1.8), glass)
     P.build()
-    K.text("BAKERY", (0, yf + 0.6, 11.0), 2.4, "#fde68a", emit=0.6)
+    K.text("BIG SAL'S PIZZA" if pizza else "BAKERY", (0, yf + 0.6, 11.0), 1.5 if pizza else 2.4, "#fde68a", emit=0.6)
     # bakery light spill
     try:
         import bpy

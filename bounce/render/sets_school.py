@@ -716,6 +716,9 @@ def turkey(loc=(0, 0, 0), yaw=0.0, scale=1.0, style="turkey"):
     """Blocky Roblox-style turkey, faces +y at yaw 0, ~3.6 studs tall (a kid-sized character). Root empty."""
     root = bpy.data.objects.new("turkey", None)
     bpy.context.scene.collection.objects.link(root)
+    cap = style == "pigeon:cap"                             # a pigeon wearing a red cap (the pizza guy's)
+    if cap:
+        style = "pigeon"
     if style == "pigeon":                                   # grey pigeon: same build, no fan, pink feet
         brown, dark = mat("pg_body", "#8c94a3", 0.7), mat("pg_dark", "#5d6573", 0.7)
     else:
@@ -736,6 +739,9 @@ def turkey(loc=(0, 0, 0), yaw=0.0, scale=1.0, style="turkey"):
         B.box((sx * 0.45, 0.1, 0.45), (0.22, 0.22, 0.9), orange)   # legs
         B.box((sx * 0.45, 0.35, 0.06), (0.5, 0.7, 0.12), orange)   # feet
     cols = [red, orange, yel, brown, yel, orange, red]
+    if cap:
+        B.box((0, 1.05, 3.95), (1.0, 1.0, 0.35), red)              # red cap + brim
+        B.box((0, 1.6, 3.82), (0.85, 0.6, 0.1), red)
     for k in (range(7) if style != "pigeon" else ()):             # fan tail
         a = math.radians(-75 + k * 25)
         r_ = 1.9
