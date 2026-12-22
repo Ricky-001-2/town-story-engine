@@ -88,6 +88,9 @@ PROPS = {
     "quill":        dict(size=(0.4, 1.9, 0.1), hand=True),
     "list_scroll":  dict(size=(3.0, 0.6, 6.0)),
     "elf_desk":     dict(size=(3.6, 2.0, 2.7)),
+    "cookie_stack": dict(size=(1.8, 1.8, 0.7)),
+    "cookie_tower": dict(size=(1.8, 1.8, 1.2)),
+    "contest_table": dict(size=(12.1, 2.7, 4.0)),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 

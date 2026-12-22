@@ -794,6 +794,46 @@ def elf_desk(k):
         k.box((1.3, 1.6, 0.04), (-0.5 + 0.05 * i, 0, 2.55 + i * 0.04), "#fbf3dc", rot=(0, 0, 4 * i - 6), bevel=0.0)
 
 
+def _cookie_at(k, x, y, z, r=0.33):
+    k.cyl(r, 0.09, (x, y, z), "#c08443", bevel=0.03)
+    for dx, dy in ((-0.1, 0.05), (0.12, -0.04), (0.0, 0.14)):
+        k.box((0.07, 0.07, 0.04), (x + dx * r / 0.33, y + dy * r / 0.33, z + 0.06), "#3f2a1a", bevel=0.0)
+
+
+def cookie_stack(k):
+    """A plate with a neat stack of five cookies."""
+    k.cyl(0.9, 0.08, (0, 0, 0.04), "#f8fafc", rough=0.3)
+    for i in range(5):
+        _cookie_at(k, 0.03 * (i % 2), 0.02 * (i % 3), 0.13 + i * 0.1)
+
+
+def cookie_tower(k):
+    """A plate with a wobbly tower of ten cookies (taller than it is wide)."""
+    k.cyl(0.9, 0.08, (0, 0, 0.04), "#f8fafc", rough=0.3)
+    for i in range(10):
+        _cookie_at(k, 0.06 * math.sin(i * 1.7), 0.05 * math.cos(i * 1.3), 0.13 + i * 0.1)
+
+
+def contest_table(k):
+    """The Great Cookie Contest table: 12 long, red cloth, a mountain of cookies on a plate at x -3 and x +3."""
+    k.box((12.0, 2.6, 0.2), (0, 0, 2.9), "#8b5a2b", bevel=0.04)
+    k.box((12.1, 2.7, 0.06), (0, 0, 3.02), "#b91c1c", bevel=0.0)
+    k.box((12.1, 0.06, 2.6), (0, 1.35, 1.75), "#b91c1c", bevel=0.0)                  # cloth hanging at the front
+    k.box((12.1, 0.07, 0.3), (0, 1.37, 2.85), "#f8fafc", bevel=0.0)
+    for x in (-5.7, 5.7):
+        for y in (-1.1, 1.1):
+            k.box((0.3, 0.3, 2.8), (x, y, 1.4), "#6b4423", bevel=0.03)
+    _ptext(k, "GREAT COOKIE CONTEST", (0, 1.42, 1.9), 0.6, "#ffffff")
+    rng = random.Random(7)
+    for px in (-3.0, 3.0):
+        k.cyl(1.4, 0.08, (px, 0, 3.09), "#f8fafc", rough=0.3)
+        for i in range(70):                                                           # a cookie mountain
+            lay = int(i ** 0.5 * 1.15)
+            a = rng.uniform(0, 2 * math.pi)
+            r = max(0.0, 1.05 - lay * 0.11) * rng.uniform(0.2, 1.0)
+            _cookie_at(k, px + math.cos(a) * r, math.sin(a) * r * 0.75, 3.18 + lay * 0.12, r=0.36)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -801,7 +841,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk").split()}
+    "elf_desk cookie_stack cookie_tower contest_table").split()}
 
 
 def build(name, parent=None):

@@ -6,6 +6,10 @@ a snowman on screen-right, a row of shops with lit windows behind (y -32), lamps
 Look overrides (per beat, "look": {...}):
     names: list of names on the board, top first (default MAX, JAX, KAI, DEX, BEN, IVY). The first one is drawn
            bigger and red when it is "MAX" (the narrator), so a close shot reads "my name at the very top".
+    header: the board's title (default "NAUGHTY LIST"); numbered: false drops the "1." numbers;
+    big: true draws the first line big and red whatever it says.
+    base: "night" (sets.look_for) lights the square at night: lamps glow, warm fills keep faces readable.
+    party: true hangs extra light strings and coloured spotlights over the square (a winter party).
 """
 import math
 
@@ -16,7 +20,7 @@ from sets import Batch, mat, emit_mat, _noise_mat, plane
 NAMES = ["MAX", "JAX", "KAI", "DEX", "BEN", "IVY"]
 
 
-def board(names, Y=-11.0, X=0.0):
+def board(names, Y=-11.0, X=0.0, header="NAUGHTY LIST", numbered=True, big_first=False):
     wood, dark = mat("nb_wood", "#7a4a2c", 0.6), mat("nb_post", "#5b3520", 0.6)
     paper = mat("nb_paper", "#fbf3dc", 0.8)
     red, green = mat("nb_red", "#c81e1e", 0.5), mat("nb_green", "#1f6b45", 0.5)
@@ -33,12 +37,12 @@ def board(names, Y=-11.0, X=0.0):
     for k in range(14):                                                               # holly trim along the base
         B.box((X - W / 2 + 0.5 + k * (W - 1) / 13, Y + 0.12, Z0 + 0.25), (0.7, 0.2, 0.45), green if k % 3 else red)
     B.build()
-    K.text("NAUGHTY LIST", (X, Y + 0.2, Z1 - 1.25), 1.45, "#ffffff", emit=0.4)
+    K.text(header, (X, Y + 0.2, Z1 - 1.25), 1.45 if len(header) <= 14 else 1.45 * 14 / len(header), "#ffffff", emit=0.4)
     z = Z1 - 3.4
     for i, n in enumerate(names[:6]):
-        big = i == 0 and n == "MAX"
+        big = i == 0 and (n == "MAX" or big_first)
         sz = 1.55 if big else 1.0
-        K.text("%d. %s" % (i + 1, n), (X, Y + 0.2, z), sz, "#c81e1e" if big else "#1f2937", emit=0.3 if big else 0.0)
+        K.text("%d. %s" % (i + 1, n) if numbered else n, (X, Y + 0.2, z), sz, "#c81e1e" if big else "#1f2937", emit=0.3 if big else 0.0)
         z -= 2.0 if big else 1.45
 
 
@@ -51,7 +55,35 @@ def build(rng, lk):
     G.box((0, -2.0, 0.04), (60.0, 26.0, 0.08), stone)
     G.box((0, 14.0, 0.04), (200.0, 8.0, 0.08), path)
     G.build()
-    board(lk.get("names", NAMES))
+    board(lk.get("names", NAMES), header=lk.get("header", "NAUGHTY LIST"), numbered=lk.get("numbered", True),
+          big_first=bool(lk.get("big")))
+    night = lk.get("name") == "night"
+    if lk.get("party"):                                                              # extra party light strings
+        P = Batch("sq_party")
+        for row, (y, zt, sag) in enumerate(((-6.0, 13.0, 3.0), (2.0, 12.0, 2.5))):
+            for k in range(44):
+                t = k / 43.0
+                P.box((-24 + 48 * t, y, zt - sag * math.sin(math.pi * t)), (0.4, 0.4, 0.5),
+                      emit_mat("pbulb%d" % ((k + row) % 5), ("#ff4d4d", "#4dff88", "#ffd84d", "#4db8ff", "#ff6bf0")[(k + row) % 5], 6.0))
+        P.build()
+    try:
+        import bpy
+        lights = []
+        if night:                                                                    # warm lamp pools + front fill
+            lights += [(x, y, 7.5, 700.0, (1.0, 0.85, 0.6), 1.5, True) for x, y in ((-11.0, -13.0), (11.0, -13.0))]
+            lights += [(x, y, z, e, (0.9, 0.88, 1.0), 6.0, False) for (x, y, z, e) in
+                       ((-7.0, 12.0, 7.0, 1500.0), (7.0, 12.0, 7.0, 1500.0), (0.0, 4.0, 9.0, 800.0), (0.0, -6.0, 8.0, 900.0))]
+        if lk.get("party"):
+            lights += [(x, -2.0, 12.0, 900.0, c, 2.0, False) for x, c in
+                       ((-12.0, (1.0, 0.3, 0.6)), (0.0, (0.3, 0.6, 1.0)), (12.0, (0.5, 1.0, 0.4)))]
+        for (x, y, z, e, c, soft, shadow) in lights:
+            L = bpy.data.lights.new("sq_light", "POINT")
+            L.energy, L.color, L.shadow_soft_size, L.use_shadow = e, c, soft, shadow
+            ob = bpy.data.objects.new("sq_light", L)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.location = (x, y, z)
+    except ImportError:
+        pass
     # shops behind the square
     glow = emit_mat("sq_window", "#ffd27a", 2.2)
     snowcap = mat("snowcap", "#f7fbff", 0.5)
