@@ -6,7 +6,8 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   firefly     dark body, glowing yellow tail, flapping wings (fly it with "z")
   cootie      the small cootie bug that spreads it (green, big eyes); scale 0.3-0.5 for swarms
   queen       the Cootie Queen: crowned, angry face, purple-spotted, big wings; use scale 3.5-4.5
-  dog         a friendly brown dog with floppy ears and a red collar (scale 0.8)
+  dog         a friendly brown dog with floppy ears and a red collar (scale 0.8); "dog:talk" = mouth wide open
+              (swap it in with show/hide on the word it says), "dog:#f5f5f4" = coat in that colour
   gatekeeper  the maze's stone giant ("gatekeeper[:reach|:wide][:red]"); use scale 3.5-4.5
   lampman     the Lamp Man: tall, thin, long coat, a broken streetlight for a head, glowing white eyes
               ("lampman[:reach]"); about 13 studs tall at scale 1
@@ -131,13 +132,20 @@ def queen(k):
     _wings(k, 0.6, -0.2, 2.6, 3.2, 1.8, color="#e9d5ff", emit=0.4, tilt=25)
 
 
-def dog(k, coat="#c58a50"):
+def dog(k, coat="#c58a50", talk=False):
     k.box((1.3, 2.6, 1.2), (0, 0, 1.55), coat, bevel=0.3)                                  # body
     k.box((1.15, 1.1, 1.05), (0, 1.55, 2.35), coat, bevel=0.3)                             # head
-    k.box((0.7, 0.7, 0.5), (0, 2.25, 2.15), "#e8c79c", bevel=0.18)                         # snout
+    if talk:                                       # mouth wide open, as if saying a word: the snout splits
+        k.box((0.7, 0.7, 0.32), (0, 2.25, 2.27), "#e8c79c", bevel=0.12)                    # upper snout
+        k.box((0.62, 0.62, 0.2), (0, 2.18, 1.72), "#e8c79c", rot=(18, 0, 0), bevel=0.08)   # dropped jaw
+        k.box((0.5, 0.1, 0.36), (0, 2.5, 1.95), "#3b0a0a", bevel=0.04)                     # open mouth
+        k.box((0.3, 0.2, 0.12), (0, 2.42, 1.84), "#f472b6", bevel=0.05)                    # tongue inside
+        k.box((0.12, 0.3, 0.05), (0, 1.35, 2.92), "#3b2412", rot=(0, 0, 0), bevel=0.02)    # raised brows
+    else:
+        k.box((0.7, 0.7, 0.5), (0, 2.25, 2.15), "#e8c79c", bevel=0.18)                     # snout
+        k.box((0.4, 0.04, 0.12), (0, 2.6, 1.98), "#7f1d1d", bevel=0.03)                    # mouth
+        k.box((0.3, 0.15, 0.32), (0, 2.5, 1.8), "#f472b6", bevel=0.08)                     # tongue
     k.sphere(0.16, (0, 2.62, 2.3), "#111111", rough=0.3)                                   # nose
-    k.box((0.4, 0.04, 0.12), (0, 2.6, 1.98), "#7f1d1d", bevel=0.03)                        # mouth
-    k.box((0.3, 0.15, 0.32), (0, 2.5, 1.8), "#f472b6", bevel=0.08)                         # tongue
     for sx in (-1, 1):
         k.sphere(0.13, (sx * 0.3, 2.1, 2.6), "#111111", rough=0.2)                         # eyes
         k.sphere(0.04, (sx * 0.27, 2.21, 2.65), "#ffffff", rough=0.2)
@@ -343,8 +351,9 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         cootie(k)
     elif style == "queen":
         queen(k)
-    elif style == "dog":
-        dog(k)
+    elif style == "dog":                             # "dog", "dog:talk", "dog:#f5f5f4" (coat), "dog:talk:#333333"
+        opts = arg.split(":") if arg else []
+        dog(k, coat=next((o for o in opts if o.startswith("#")), "#c58a50"), talk="talk" in opts)
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
