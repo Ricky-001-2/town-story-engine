@@ -3,6 +3,8 @@ name: town-story-scripts
 description: Write scripts and pitch ideas for vertical "In this town..." / "In this world..." Roblox-style story Shorts that hold viewers to the end. Covers ideas, the hook, the beat map, word budgets, writing rules, a scorecard, titles, and making sure every line can actually be animated. Use when the user asks for a script, video ideas, a hook, a title, "what should my next video be", or gives a premise to turn into a script.
 ---
 
+> **House rules from the user (2026-12-23), these win over anything below:** 35-45 s; the weird rule in the first 2 s with no setup; a loop ending whose last line leads straight back into the first line; end on a natural question (no spoken "Follow for more": that goes in the caption and a pinned comment the user posts).
+
 # Town story scripts
 
 You write the script. The `make-town-video` skill turns it into a video. Explain things simply: many users are

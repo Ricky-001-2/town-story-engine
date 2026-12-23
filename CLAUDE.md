@@ -52,6 +52,13 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
   enforces it.
 - **No overlaps, no back-of-head shots, nothing blocked or tiny.** `check` reports all of it.
 - If the user gives their own script, use it word for word unless they ask for changes.
+- **The user's growth rules (2026-12-23), for every new script:**
+  - Length 35-45 s.
+  - The weird rule is said in the first 2 seconds, with no setup ("Everyone here has a number over their head.").
+  - Loop ending: the last line flows straight back into the first line, so a replay feels seamless. No spoken
+    "Follow for more" (it breaks the loop): put it in the caption and the pinned comment instead.
+  - End on a natural question that fits the story ("Would you sit with the new kid?"); never "comment YES" bait.
+    Give the user the question as a comment for them to pin.
 - You cannot hear the audio. Say so, and ask the user to listen to the voice and music.
 
 ## Map
