@@ -93,6 +93,8 @@ PROPS = {
     "contest_table": dict(size=(12.1, 2.7, 4.0)),
     # the battery town (2026-12-23): icons float ~1 stud over a head; power_cable is held
     **{"battery_%d" % n: dict(size=(2.4, 0.3, 2.0)) for n in (100, 80, 40, 12, 3, 0)},
+    **{"friends_%d" % n: dict(size=(3.6, 0.3, 1.5)) for n in (0, 1, 2, 50, 100, 1000)},
+    "moving_box": dict(size=(1.6, 1.3, 1.2), hand=True),
     "power_cable":  dict(size=(1.3, 1.6, 1.3), hand=True),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}

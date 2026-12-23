@@ -868,6 +868,36 @@ def power_cable(k):
     for dx in (-0.09, 0.09):
         k.box((0.05, 0.25, 0.12), (0.5 + dx, 1.34, -0.3), "#d4d4d8", rough=0.3, bevel=0.0)
 
+
+def _friends(k, n):
+    """A floating friend counter (video 010): white rounded badge, a pink heart on the left and the number on the
+    right. Faces +y, centred on x 0, base at z 0 (hang it ~1 stud over a head). 0 is shown in grey."""
+    txt = "%d" % n
+    W = 1.9 + 0.42 * len(txt)
+    col = "#9ca3af" if n == 0 else "#ec4899"
+    k.box((W + 0.16, 0.18, 1.36), (0, 0, 0.72), "#fdf2f8" if n else "#e5e7eb", emit=0.5, bevel=0.3)
+    k.box((W, 0.24, 1.2), (0, 0, 0.72), "#ffffff", bevel=0.28)
+    hx = -W / 2 + 0.75
+    for dx in (-0.2, 0.2):
+        k.sphere(0.27, (hx + dx, 0.12, 0.86), col, emit=0.8)
+    k.box((0.5, 0.2, 0.5), (hx, 0.12, 0.6), col, rot=(0, 45, 0), emit=0.8, bevel=0.04)
+    _ptext(k, txt, (hx + 0.55 + 0.21 * len(txt), 0.2, 0.42), 0.9, col if n == 0 else "#111827", emit=0.3)
+
+
+def friends_0(k): _friends(k, 0)
+def friends_1(k): _friends(k, 1)
+def friends_2(k): _friends(k, 2)
+def friends_50(k): _friends(k, 50)
+def friends_100(k): _friends(k, 100)
+def friends_1000(k): _friends(k, 1000)
+
+
+def moving_box(k):
+    """A cardboard moving box carried in both hands (video 010), tape across the top."""
+    k.box((1.6, 1.3, 1.2), (0, 0, 0), "#c8a06a", bevel=0.04)
+    k.box((1.64, 0.3, 0.02), (0, 0, 0.61), "#e8d7b0", bevel=0.0)
+    _ptext(k, "TOYS", (0, 0.66, -0.1), 0.35, "#7c4a1e")
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -875,7 +905,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable").split()}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split()}
 
 
 def build(name, parent=None):
