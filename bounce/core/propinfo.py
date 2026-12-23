@@ -91,6 +91,9 @@ PROPS = {
     "cookie_stack": dict(size=(1.8, 1.8, 0.7)),
     "cookie_tower": dict(size=(1.8, 1.8, 1.2)),
     "contest_table": dict(size=(12.1, 2.7, 4.0)),
+    # the battery town (2026-12-23): icons float ~1 stud over a head; power_cable is held
+    **{"battery_%d" % n: dict(size=(2.4, 0.3, 2.0)) for n in (100, 80, 40, 12, 3, 0)},
+    "power_cable":  dict(size=(1.3, 1.6, 1.3), hand=True),
 }
 HAND = {k for k, v in PROPS.items() if v.get("hand")}
 
@@ -109,6 +112,7 @@ SEATS = {
     "park": {"bench%d" % (i + 1): (x, -4.6, 0.0, 1.45) for i, x in enumerate((-22.0, -6.0, 10.0, 34.0))},
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
+    "playground": {"slide_top": (-13.97, -11.82, 20.0, 5.3)},      # on the slide deck (video 009)
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
     "bakery_street": {"bench": (0.0, -4.4, 0.0, 1.6)},
 }

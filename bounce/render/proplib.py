@@ -834,6 +834,40 @@ def contest_table(k):
             _cookie_at(k, px + math.cos(a) * r, math.sin(a) * r * 0.75, 3.18 + lay * 0.12, r=0.36)
 
 
+
+def _battery(k, pct):
+    """A floating phone-style battery icon (video 009): dark case with a white rim, a glowing fill bar coloured by
+    level (green > 50, yellow > 15, red below) and the percentage written above it. Faces +y, centred on x 0,
+    base at z 0 (hang it ~1 stud above a kid's head). 0 % shows an empty case and a red 0%."""
+    col = "#22c55e" if pct > 50 else ("#facc15" if pct > 15 else "#ef4444")
+    W, H = 2.0, 0.95
+    k.box((W + 0.16, 0.18, H + 0.16), (0, 0, H / 2 + 0.08), "#f8fafc", emit=0.6, bevel=0.06)          # rim
+    k.box((W, 0.24, H), (0, 0, H / 2 + 0.08), "#111827", bevel=0.04)                                   # case
+    k.box((0.16, 0.16, 0.42), (W / 2 + 0.16, 0, H / 2 + 0.08), "#f8fafc", emit=0.6, bevel=0.03)       # tip
+    f = max(0.0, min(1.0, pct / 100.0))
+    if f > 0:
+        fw = max(0.12, (W - 0.2) * f)
+        k.box((fw, 0.28, H - 0.2), (-(W - 0.2) / 2 + fw / 2, 0, H / 2 + 0.08), col, emit=2.2, bevel=0.02)
+    _ptext(k, "%d%%" % pct, (0, 0.05, H + 0.75), 0.8, col if pct <= 15 else "#ffffff", emit=1.5)
+
+
+def battery_100(k): _battery(k, 100)
+def battery_80(k): _battery(k, 80)
+def battery_40(k): _battery(k, 40)
+def battery_12(k): _battery(k, 12)
+def battery_3(k): _battery(k, 3)
+def battery_0(k): _battery(k, 0)
+
+
+def power_cable(k):
+    """A big orange extension cable (video 009): a coil on the shoulder side and a chunky plug in front (+y)."""
+    k.torus(0.55, 0.12, (0, 0, 0), "#f97316", rot=(90, 0, 0))
+    k.torus(0.48, 0.12, (0, 0.1, 0.05), "#f97316", rot=(90, 0, 0))
+    k.box((0.14, 0.9, 0.14), (0.5, 0.5, -0.3), "#f97316", bevel=0.04)
+    k.box((0.42, 0.42, 0.34), (0.5, 1.05, -0.3), "#1f2937", bevel=0.05)
+    for dx in (-0.09, 0.09):
+        k.box((0.05, 0.25, 0.12), (0.5 + dx, 1.34, -0.3), "#d4d4d8", rough=0.3, bevel=0.0)
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -841,7 +875,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table").split()}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable").split()}
 
 
 def build(name, parent=None):
