@@ -898,6 +898,25 @@ def moving_box(k):
     k.box((1.64, 0.3, 0.02), (0, 0, 0.61), "#e8d7b0", bevel=0.0)
     _ptext(k, "TOYS", (0, 0.66, -0.1), 0.35, "#7c4a1e")
 
+
+LIES = (0, 2, 4, 5, 9, 11, 12, 47, 48)
+
+
+def _lies(k, n):
+    """A floating lie counter (video 011): red badge with "LIES" written small on top and the count big below.
+    Faces +y, centred on x 0, base at z 0 (hang it ~1 stud over a head). 0 is shown in calm green."""
+    txt = "%d" % n
+    col = "#16a34a" if n == 0 else "#dc2626"
+    W = 1.5 + 0.45 * len(txt)
+    k.box((W + 0.16, 0.18, 1.86), (0, 0, 0.95), "#ffffff", emit=0.6, bevel=0.25)
+    k.box((W, 0.24, 1.7), (0, 0, 0.95), col, emit=0.9, bevel=0.22)
+    _ptext(k, "LIES", (0, 0.2, 1.42), 0.38, "#ffffff", emit=0.8)
+    _ptext(k, txt, (0, 0.2, 0.42), 0.82, "#ffffff", emit=1.0)
+
+
+for _n in LIES:
+    globals()["lies_%d" % _n] = (lambda n: (lambda k: _lies(k, n)))(_n)
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -905,7 +924,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split()}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES]}
 
 
 def build(name, parent=None):

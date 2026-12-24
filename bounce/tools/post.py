@@ -367,6 +367,26 @@ def _dim(img, level):
     img.alpha_composite(Image.new("RGBA", img.size, (4, 6, 18, a)))
 
 
+def _hook_text(img, text, color, k):
+    """Big bold hook text near the top (first 2 s of a video): pops in over 4 frames, black outline."""
+    W, H = img.size
+    s = min(1.0, 0.6 + 0.4 * min(1.0, k / 4.0))
+    path = os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf")
+    lines = text.split("\n")
+    size = int(W * 0.125 * s)
+    f = ImageFont.truetype(path, size)
+    try:
+        f.set_variation_by_axes([700, 100])
+    except Exception:
+        pass
+    d = ImageDraw.Draw(img)
+    y = int(H * 0.11)
+    for ln in lines:
+        w = d.textlength(ln, font=f)
+        d.text(((W - w) / 2, y), ln, font=f, fill=color, stroke_width=max(4, size // 9), stroke_fill=(0, 0, 0))
+        y += int(size * 1.15)
+
+
 def overlays(fdir, items, fps):
     if not items:
         return
@@ -385,6 +405,8 @@ def overlays(fdir, items, fps):
                 _watch_display(img, o["text"], o.get("color", "#22d3ee"), (t - o["t0"]) * fps, o.get("flicker", False))
             elif o["kind"] == "remote":             # {"kind": "remote", "t0", "t1", "press": "up"|"red"|null}
                 _remote_display(img, (t - o["t0"]) * fps, o.get("press"))
+            elif o["kind"] == "hook":              # big hook banner, top: {"kind": "hook", "t0", "t1", "text", "color"}
+                _hook_text(img, o["text"], o.get("color", "#facc15"), (t - o["t0"]) * fps)
             elif o["kind"] == "dim":                # lights flicker / blackout: {"kind": "dim", "t0", "t1", "level": 0.3}
                 _dim(img, o.get("level", 0.3))
         img.convert("RGB").save(f)
