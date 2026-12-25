@@ -917,6 +917,29 @@ def _lies(k, n):
 for _n in LIES:
     globals()["lies_%d" % _n] = (lambda n: (lambda k: _lies(k, n)))(_n)
 
+
+def thought_cloud(k):
+    """A white thought cloud (video 012): puffy cluster centred at z 0 with two small bubbles trailing down-left.
+    Put a small prop in front of it (+y 0.6) to show what someone is thinking about."""
+    for (x, z, r) in ((0, 0, 1.1), (-1.0, -0.2, 0.85), (1.0, -0.2, 0.85), (-0.55, 0.6, 0.8), (0.55, 0.65, 0.8),
+                      (0, -0.5, 0.9)):
+        k.sphere(r, (x, 0, z), "#ffffff", emit=0.35)
+    k.sphere(0.32, (-1.1, 0, -1.45), "#ffffff", emit=0.35)
+    k.sphere(0.2, (-1.4, 0, -1.95), "#ffffff", emit=0.35)
+
+
+def paper_mountain(k):
+    """A tall messy stack of paperwork (video 012), about 4.5 studs high, sitting on z 0."""
+    import random
+    rr = random.Random(5)
+    z = 0.0
+    for i in range(22):
+        h = rr.uniform(0.12, 0.25)
+        k.box((2.0 - i * 0.03, 1.5 - i * 0.02, h), (rr.uniform(-0.12, 0.12), rr.uniform(-0.1, 0.1), z + h / 2),
+              "#f8fafc" if i % 3 else "#e5e7eb", rot=(0, 0, rr.uniform(-12, 12)), bevel=0.0)
+        z += h
+    k.box((0.5, 0.05, 0.3), (0.3, 0.8, z * 0.6), "#fde047", bevel=0.0)
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -924,7 +947,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES]}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain"]}
 
 
 def build(name, parent=None):
