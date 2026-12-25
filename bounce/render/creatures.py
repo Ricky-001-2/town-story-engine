@@ -14,6 +14,9 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   snowman     three snowballs, coal eyes and smile, carrot nose, stick arms, black top hat, red scarf; about
               6.4 studs tall at scale 1. "snowman:evil" = glowing red eyes, a wide jagged grin, arms reaching
               forward ("snowman:evil:noarms" etc. not needed); "snowman:#2563eb" = scarf in that colour
+  gloop       Mr. Sour (2026-12-25): an ORIGINAL grumpy green blob, googly eyes, angry brows and frown, Santa hat,
+              about 7 studs tall at scale 1. Options joined by ":": "smile" (grin, arms up), "nohat", "#hex" body
+              colour, "hold" (purple shake in hand), "fat"
   puddle      a melted snowman: flat slushy puddle with the coal, carrot, scarf and hat lying in it
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
@@ -23,7 +26,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "lampman", "snowman", "puddle")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "lampman", "snowman", "puddle", "gloop")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -338,6 +341,60 @@ def puddle(k):
         k.sphere(0.13, (x, y, 0.13), "#151515", rough=0.6)
 
 
+def _shake(k, x, y, z, s=1.0):
+    k.cyl(0.32 * s, 0.95 * s, (x, y, z + 0.47 * s), "#f8fafc", r2=0.24 * s, rough=0.4)          # cup
+    k.cyl(0.33 * s, 0.14 * s, (x, y, z + 0.78 * s), "#a855f7", rough=0.3)                     # purple stripe
+    k.sphere(0.33 * s, (x, y, z + 0.98 * s), "#9333ea", scale=(1, 1, 0.55), rough=0.25)       # purple dome
+    k.cyl(0.05 * s, 0.9 * s, (x + 0.1 * s, y, z + 1.3 * s), "#f43f5e", rot=(0, 12, 0), rough=0.4)  # straw
+
+
+def gloop(k, opts=()):
+    """Mr. Sour / Gloop (2026-12-25): an ORIGINAL round blob; faces +y, base at z 0, about 6 studs tall.
+    opts: a "#hex" body colour (default grumpy green), "smile" (default is a frown with angry brows),
+    "nohat" (no Santa hat), "hold" (right arm out holding a purple shake), "fat"."""
+    col = next((o for o in opts if o.startswith("#")), "#5fae3a")
+    pur = col
+    dark = "#%02x%02x%02x" % tuple(int(int(col[i:i + 2], 16) * 0.7) for i in (1, 3, 5))
+    smile, fat = "smile" in opts, "fat" in opts
+    w = 1.55 if fat else 1.0
+    k.sphere(2.0, (0, 0, 2.3), pur, scale=(1.05 * w, 0.95 * w, 1.15), rough=0.55)                 # body
+    k.sphere(1.35, (0, 0, 4.3), pur, scale=(1.0 * w ** 0.5, 0.95 * w ** 0.5, 0.9), rough=0.55)     # head bump
+    for sx in (-1, 1):                                                                            # feet
+        k.sphere(0.6, (sx * 0.9 * w, 0.35, 0.3), dark, scale=(1, 1.3, 0.55), rough=0.6)
+    fy = 1.25 * w ** 0.5 + 0.05
+    for sx in (-1, 1):                                                                            # googly eyes
+        k.sphere(0.5, (sx * 0.55, fy - 0.15, 4.55), "#ffffff", scale=(1, 0.6, 1.1), rough=0.25)
+        k.sphere(0.22, (sx * 0.5, fy + 0.12, 4.45), "#111111", scale=(1, 0.5, 1), rough=0.2)
+        k.sphere(0.07, (sx * 0.44, fy + 0.22, 4.55), "#ffffff", rough=0.2)
+        if not smile:                                                                             # angry brows
+            k.box((0.85, 0.2, 0.2), (sx * 0.55, fy + 0.02, 5.2), "#2d1b0e", rot=(0, sx * 24, 0), bevel=0.06)
+    def surf(z):                                                                                  # body front at height z
+        return 1.9 * w * math.sqrt(max(0.0, 1 - ((z - 2.3) / 2.3) ** 2))
+    my = surf(3.5)
+    if smile:
+        k.box((1.5, 0.3, 0.55), (0, my - 0.05, 3.55), "#3b0a1a", rot=(10, 0, 0), bevel=0.2)       # big grin
+        k.box((1.2, 0.12, 0.16), (0, my + 0.1, 3.74), "#ffffff", rot=(10, 0, 0), bevel=0.04)
+    else:
+        for i in range(9):                                                                        # frown arc
+            r = math.radians(-60 + i * 15)
+            zz = 3.6 - (1 - math.cos(r)) * 0.55
+            k.sphere(0.12, (math.sin(r) * 0.6, surf(zz) - 0.04, zz),
+                     "#2d1b0e", rough=0.5)
+    if "nohat" not in opts:                                                                       # Santa hat
+        k.cyl(1.05 * w ** 0.5, 0.35, (0, -0.05, 5.35), "#f8fafc", rough=0.9)
+        k.cyl(0.95 * w ** 0.5, 1.5, (0.2, -0.15, 6.2), "#dc2626", rot=(0, 18, 0), r2=0.12, rough=0.7)
+        k.sphere(0.28, (0.62, -0.25, 6.95), "#f8fafc", rough=0.9)
+    ax = 1.95 * w
+    for sx in (-1, 1):                                                                            # stubby arms
+        if sx == 1 and "hold" in opts:
+            k.cyl(0.38, 1.4, (ax + 0.2, 0.75, 3.0), pur, rot=(-70, 0, 0), sides=16, rough=0.55)
+            _shake(k, ax + 0.2, 1.5, 2.95)
+        elif smile:
+            k.cyl(0.38, 1.3, (sx * (ax + 0.2), 0.1, 3.7), pur, rot=(0, sx * 140, 0), sides=16, rough=0.55)  # arms up
+        else:
+            k.cyl(0.38, 1.3, (sx * (ax - 0.1), 0.9, 2.5), pur, rot=(-80, 0, sx * 50), sides=16, rough=0.55)  # crossed-ish
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -364,6 +421,8 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         snowman(k, evil="evil" in opts, scarf=next((o for o in opts if o.startswith("#")), "#d6262e"))
     elif style == "puddle":
         puddle(k)
+    elif style == "gloop":                           # "gloop", "gloop:smile", "gloop:nohat", "gloop:#8e3fd9"
+        gloop(k, arg.split(":") if arg else ())
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc

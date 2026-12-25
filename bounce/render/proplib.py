@@ -940,6 +940,14 @@ def paper_mountain(k):
         z += h
     k.box((0.5, 0.05, 0.3), (0.3, 0.8, z * 0.6), "#fde047", bevel=0.0)
 
+def purple_shake(k):
+    """The purple shake (Gloop video, 2026-12-25): white cup, purple dome top, pink straw. ~1.4 studs tall."""
+    k.cyl(0.32, 0.95, (0, 0, 0.47), "#f8fafc", r2=0.24, rough=0.4)
+    k.cyl(0.33, 0.14, (0, 0, 0.78), "#a855f7", rough=0.3)
+    k.sphere(0.33, (0, 0, 0.98), "#9333ea", scale=(1, 1, 0.55), rough=0.25)
+    k.cyl(0.05, 0.9, (0.1, 0, 1.3), "#f43f5e", rot=(0, 12, 0), rough=0.4)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -947,7 +955,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain"]}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake"]}
 
 
 def build(name, parent=None):
