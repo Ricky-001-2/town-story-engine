@@ -1420,6 +1420,42 @@ def build_effects(data):
                 for j, sc in enumerate(seq):
                     ob.scale = (sz * sc, sz * sc, sz * sc)
                     ob.keyframe_insert("scale", frame=fs + j)
+        elif kind == "firework":
+            # a glowing shell rises, then bursts into n coloured sparks that fly out, droop and fade
+            col = e.get("color", "#ffd84d")
+            fm = emit_mat("fw_" + col.lstrip("#"), col, e.get("glow", 12.0))
+            rad, n = e.get("radius", 5.0), e.get("n", 22)
+            rise = max(1, int(round(e.get("rise", 0.35) * fps)))
+            dur = max(4, int(round(e.get("dur", 1.0) * fps)))
+            pos = Vector(e["pos"])
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.35)
+            shell = bpy.context.object
+            shell.data.materials.append(fm)
+            shell.visible_shadow = False
+            _key_life(shell, f0, f0 + rise)
+            for f in range(f0, f0 + rise + 1):
+                u = (f - f0) / rise
+                shell.location = pos + Vector((0, 0, -9.0 * (1 - _ease_out(u))))
+                shell.keyframe_insert("location", frame=f)
+            fb = f0 + rise
+            for i in range(n):
+                a = 2 * math.pi * i / n + rng.uniform(-0.15, 0.15)
+                el = rng.uniform(-0.9, 0.9)
+                dirv = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el) * 0.4, math.sin(el)))
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=1)
+                ob = bpy.context.object
+                ob.data.materials.append(fm)
+                ob.visible_shadow = False
+                sz = e.get("size", 0.32) * rng.uniform(0.8, 1.2)
+                r = rad * rng.uniform(0.8, 1.1)
+                _key_life(ob, fb, fb + dur)
+                for f in range(fb, fb + dur + 1):
+                    u = (f - fb) / dur
+                    ob.location = pos + dirv * r * _ease_out(u) + Vector((0, 0, -1.6 * u * u))
+                    s_ = sz * (1.0 if u < 0.55 else max(0.05, 1 - (u - 0.55) / 0.45))
+                    ob.scale = (s_, s_, s_)
+                    ob.keyframe_insert("location", frame=f)
+                    ob.keyframe_insert("scale", frame=f)
         elif kind == "impact":
             nlines = e.get("n", 7)
             rad = e.get("radius", 1.6)

@@ -848,6 +848,9 @@ def build_beat(plan, i):
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):
         S.effect(at(tt), "sfx", name=name, gain=g)
+    for fx in b.get("fx", []):                       # {"kind": "firework"|"sparkle"|..., "at": "w3", "pos": [x, y, z], ...}
+        kw = {k_: v_ for k_, v_ in fx.items() if k_ not in ("kind", "at")}
+        S.effect(at(fx.get("at", 0.0)), fx["kind"], **kw)
     # shots
     group = list(actors.values())
     if b.get("shots"):

@@ -948,6 +948,42 @@ def purple_shake(k):
     k.cyl(0.05, 0.9, (0.1, 0, 1.3), "#f43f5e", rot=(0, 12, 0), rough=0.4)
 
 
+def _clock(k, broken):
+    """The town clock on a post (face toward +y, centre at z 8.5, 4.6 wide). Hands at 11:59 (one minute to
+    midnight); broken: tilted face, a crack, the hands hanging down, a spring popping out."""
+    k.box((0.6, 0.6, 6.4), (0, -0.3, 3.2), "#374151", bevel=0.05)                      # post
+    k.box((1.6, 1.6, 0.4), (0, -0.3, 0.2), "#1f2937", bevel=0.05)                      # foot
+    tilt = (90, 0, 12) if broken else (90, 0, 0)
+    k.cyl(2.3, 0.7, (0, 0, 8.5), "#b8860b", rot=tilt, sides=40, rough=0.3)              # gold case
+    k.cyl(2.0, 0.1, (0, 0.38, 8.5), "#fff8e1", rot=tilt, sides=40, emit=0.8 if not broken else 0.2)   # face
+    import math as _m
+    for h in range(12):
+        a = _m.radians(h * 30)
+        big = h % 3 == 0
+        k.box((0.16 if big else 0.1, 0.06, 0.45 if big else 0.28), (1.7 * _m.sin(a), 0.44, 8.5 + 1.7 * _m.cos(a)),
+              "#111827", rot=(0, _m.degrees(a), 0), bevel=0.0)
+    if not broken:
+        k.box((0.16, 0.06, 1.1), (0.08, 0.5, 8.5 + 0.55), "#111827", rot=(0, -8, 0), bevel=0.0)        # hour hand
+        k.box((0.1, 0.06, 1.6), (0.0, 0.54, 8.5 + 0.8), "#111827", bevel=0.0)       # minute hand
+    else:
+        k.box((0.16, 0.06, 1.1), (0.2, 0.5, 8.5 - 0.55), "#111827", rot=(0, 20, 0), bevel=0.0)        # hands hang down
+        k.box((0.1, 0.06, 1.6), (-0.25, 0.54, 8.5 - 0.8), "#111827", rot=(0, -15, 0), bevel=0.0)
+        for (x, z, r) in ((-0.9, 9.6, 35), (-0.5, 9.0, -30), (-0.1, 8.5, 40), (0.4, 7.9, -25), (0.9, 7.3, 30)):
+            k.box((0.09, 0.07, 0.75), (x, 0.47, z), "#1f2937", rot=(0, r, 0), bevel=0.0)              # crack
+        for j in range(7):                                                                       # spring
+            k.torus(0.28, 0.05, (1.9 + 0.12 * j, 0.6 + 0.1 * j, 10.1 + 0.18 * j), "#9ca3af", rot=(0, 70, 0))
+    k.sphere(0.18, (0, 0.5, 8.5), "#b8860b")                                             # centre pin
+    k.box((3.2, 0.3, 0.9), (0, 0.0, 11.3), "#b8860b", rot=(0, 12 if broken else 0, 0), bevel=0.08)   # top plate
+
+
+def town_clock(k):
+    _clock(k, False)
+
+
+def town_clock_broken(k):
+    _clock(k, True)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -955,7 +991,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake"]}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken"]}
 
 
 def build(name, parent=None):
