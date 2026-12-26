@@ -1446,7 +1446,7 @@ def build_effects(data):
                 ob = bpy.context.object
                 ob.data.materials.append(fm)
                 ob.visible_shadow = False
-                sz = e.get("size", 0.32) * rng.uniform(0.8, 1.2)
+                sz = e.get("size", 0.4) * rng.uniform(0.8, 1.2)
                 r = rad * rng.uniform(0.8, 1.1)
                 _key_life(ob, fb, fb + dur)
                 for f in range(fb, fb + dur + 1):
