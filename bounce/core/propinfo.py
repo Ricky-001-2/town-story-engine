@@ -74,6 +74,7 @@ PROPS = {
     "maze_slab":    dict(size=(16.0, 3.0, 36.0)),
     "gold_door": dict(size=(6.6, 2.0, 12.8)),
     "gold_door_open": dict(size=(6.6, 2.0, 12.8)),
+    "gold_door_nohandle": dict(size=(6.6, 2.0, 12.8)),
     "old_door": dict(size=(6.6, 2.0, 12.8)),
     "old_door_open": dict(size=(6.6, 2.0, 12.8)),
     "coin_pile": dict(size=(6.8, 6.8, 3.8)),

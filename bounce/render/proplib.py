@@ -1009,7 +1009,7 @@ def _glow(k, name, energy, color, loc, size=1.5):
     ob.location = loc
 
 
-def _magic_door(k, gold, open_):
+def _magic_door(k, gold, open_, knob_=True):
     """A free-standing magic door in its frame, facing +y: 5.6 wide, 10 tall, hinge on the left (x -2.2).
     gold: shining gold leaf, gems and a sun on top. old: grey cracked planks, rusty bands, a purple glow at
     the cracks. open_: the leaf swings back 100 degrees and the doorway is full of light."""
@@ -1052,7 +1052,8 @@ def _magic_door(k, gold, open_):
         part((4.6, 0.35, 9.6), 2.3, 0, 5.0, leaf, rough=0.2, emit=0.12)
         for z in (2.4, 5.0, 7.6):
             part((3.6, 0.45, 1.8), 2.3, 0.05, z, band, rough=0.25, bevel=0.08)                     # panels
-        part(None, 4.0, 0.3, 4.8, knob, emit=2.0, sph=0.32)
+        if knob_:
+            part(None, 4.0, 0.3, 4.8, knob, emit=2.0, sph=0.32)
     else:
         for i in range(4):                                                                     # planks
             part((1.1, 0.35, 9.6 - 0.4 * (i % 2)), 0.6 + 1.15 * i, 0, 4.8 - 0.2 * (i % 2), "#6b6259" if i % 2 else "#5f574f",
@@ -1074,6 +1075,11 @@ def gold_door(k):
     _magic_door(k, True, False)
 
 
+def gold_door_nohandle(k):
+    """The gold door seen from inside: no handle on this side."""
+    _magic_door(k, True, False, knob_=False)
+
+
 def gold_door_open(k):
     _magic_door(k, True, True)
 
@@ -1093,7 +1099,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken", "gold_door", "gold_door_open", "old_door", "old_door_open", "coin_pile"]}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken", "gold_door", "gold_door_open", "old_door", "old_door_open", "coin_pile", "gold_door_nohandle"]}
 
 
 def build(name, parent=None):

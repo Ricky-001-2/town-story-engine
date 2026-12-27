@@ -1,0 +1,10 @@
+{
+  "use": "an empty world where the whole town vanished: flat pale ground to the horizon, faint outlines where houses stood, nobody else; night by default",
+  "look": "night",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-14, -6, 14, 8],
+  "regions": [],
+  "lanes": [],
+  "spots": []
+}

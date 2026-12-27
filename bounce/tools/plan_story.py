@@ -619,8 +619,8 @@ def build_beat(plan, i):
             A.loop(a, t, at(d["until"]) if "until" in d else dur, kind=d.get("kind", "scrub"))
         elif verb == "sit":                          # {"on": "chair2" | "bench1" | "bed" | "swing1" | "floor", "h"}
             on = d.get("on", "floor")
-            if on == "floor":
-                st_ = dict(h=0.0)
+            if on == "floor":                        # "h": sit on top of something this tall (a coin pile)
+                st_ = dict(h=d.get("h", 0.0))
             else:
                 st_ = propinfo.seat(b.get("set", "baseplate"), on,     # beat props too: they are added after actions
                                     list(S.props) + [p_ for p_ in b.get("props", []) if p_.get("prop") and p_.get("pos")])

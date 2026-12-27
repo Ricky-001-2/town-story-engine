@@ -210,7 +210,8 @@
     "prop:gold_door",
     "prop:gold_door_open",
     "prop:old_door",
-    "prop:old_door_open"
+    "prop:old_door_open",
+    "prop:gold_door_nohandle"
    ]
   },
   {
