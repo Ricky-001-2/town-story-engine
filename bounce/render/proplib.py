@@ -1035,7 +1035,6 @@ def _magic_door(k, gold, open_):
     else:
         for (x, z, r) in ((-2.8, 8.4, 20), (2.9, 3.0, -15)):
             k.box((0.9, 1.5, 0.12), (x, 0.0, z), "#2e2924", rot=(0, r, 0), bevel=0.0)              # chipped frame
-        k.box((1.6, 0.12, 2.2), (2.0, 0.72, 10.0), "#d1d5db", rot=(0, 0, 0), rough=1.0, bevel=0.0)  # cobweb
     k.box((4.6, 0.2, 9.6), (0, -0.5, 5.0), inner if open_ else "#111111", emit=4.0 if open_ else 0.0, bevel=0.0)
     # the leaf, hinged at x -2.3
     pivot = (-2.3, 0.1)
@@ -1050,7 +1049,7 @@ def _magic_door(k, gold, open_):
             k.box(size, (x, y, lz), col, rot=(0, 0, ang), rough=rough, emit=emit, bevel=bevel)
 
     if gold:
-        part((4.6, 0.35, 9.6), 2.3, 0, 5.0, leaf, rough=0.2, emit=0.35)
+        part((4.6, 0.35, 9.6), 2.3, 0, 5.0, leaf, rough=0.2, emit=0.12)
         for z in (2.4, 5.0, 7.6):
             part((3.6, 0.45, 1.8), 2.3, 0.05, z, band, rough=0.25, bevel=0.08)                     # panels
         part(None, 4.0, 0.3, 4.8, knob, emit=2.0, sph=0.32)
@@ -1066,7 +1065,7 @@ def _magic_door(k, gold, open_):
     if open_:
         _glow(k, "door_light", 9000.0, lc, (0, 2.5, 5.0), 2.5)
     elif gold:
-        _glow(k, "door_shine", 2500.0, lc, (0, 3.0, 8.0), 2.0)
+        _glow(k, "door_shine", 1200.0, lc, (0, 3.0, 8.0), 2.0)
     else:
         _glow(k, "door_whisper", 900.0, lc, (0, 2.0, 5.0), 1.5)
 
