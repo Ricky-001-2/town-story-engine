@@ -72,6 +72,11 @@ PROPS = {
     # the maze (2026-11-20)
     "maze_door":    dict(size=(7.4, 2.0, 36.0)),
     "maze_slab":    dict(size=(16.0, 3.0, 36.0)),
+    "gold_door": dict(size=(6.6, 2.0, 12.8)),
+    "gold_door_open": dict(size=(6.6, 2.0, 12.8)),
+    "old_door": dict(size=(6.6, 2.0, 12.8)),
+    "old_door_open": dict(size=(6.6, 2.0, 12.8)),
+    "coin_pile": dict(size=(6.8, 6.8, 3.8)),
     "door_leaf":    dict(size=(3.6, 0.4, 5.6)),
     "statue_broken": dict(size=(4.4, 4.4, 8.4)),
     "puddle":       dict(size=(4.4, 4.4, 0.1)),

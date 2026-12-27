@@ -983,6 +983,109 @@ def town_clock(k):
 def town_clock_broken(k):
     _clock(k, True)
 
+def coin_pile(k):
+    """A mountain of gold coins: a 6-wide heap, 3.6 tall, with loose coins around and a few glints."""
+    rng = random.Random(7)
+    for i, (r, z) in enumerate(((3.0, 0.5), (2.5, 1.2), (1.9, 1.9), (1.3, 2.6), (0.7, 3.2))):
+        k.cyl(r, 0.8, (0, 0, z), "#e0a91b" if i % 2 else "#f2c230", r2=r * 0.8, sides=20, rough=0.3, emit=0.25, bevel=0.0)
+    for _ in range(26):
+        a, d = rng.uniform(0, 6.283), rng.uniform(0.6, 3.4)
+        z = max(0.05, 3.4 * (1 - d / 3.4)) + 0.1
+        k.cyl(0.32, 0.08, (d * math.cos(a), d * math.sin(a), z), "#fbbf24",
+              rot=(rng.uniform(-35, 35), rng.uniform(-35, 35), 0), rough=0.25, emit=0.5, bevel=0.01)
+
+
+
+# ------------------------------------------------------------------ the two doors (choice series, 2026-12-27)
+
+def _glow(k, name, energy, color, loc, size=1.5):
+    L = bpy.data.lights.new(name, "POINT")
+    L.energy = energy
+    L.color = color
+    L.shadow_soft_size = size
+    ob = bpy.data.objects.new(name, L)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = k.root
+    ob.location = loc
+
+
+def _magic_door(k, gold, open_):
+    """A free-standing magic door in its frame, facing +y: 5.6 wide, 10 tall, hinge on the left (x -2.2).
+    gold: shining gold leaf, gems and a sun on top. old: grey cracked planks, rusty bands, a purple glow at
+    the cracks. open_: the leaf swings back 100 degrees and the doorway is full of light."""
+    if gold:
+        fr, leaf, band, knob = "#d4a017", "#f2c230", "#b8860b", "#fff3b0"
+        inner, lc = "#fff6c8", (1.0, 0.85, 0.4)
+    else:
+        fr, leaf, band, knob = "#4a4038", "#6b6259", "#5b3a29", "#8a6d3b"
+        inner, lc = "#c4a5ff", (0.7, 0.5, 1.0)
+    k.box((1.0, 1.4, 10.6), (-2.8, 0, 5.3), fr, rough=0.3 if gold else 0.95, bevel=0.1)          # frame sides
+    k.box((1.0, 1.4, 10.6), (2.8, 0, 5.3), fr, rough=0.3 if gold else 0.95, bevel=0.1)
+    k.box((6.6, 1.4, 1.0), (0, 0, 10.6), fr, rough=0.3 if gold else 0.95, bevel=0.1)             # lintel
+    k.box((6.8, 2.0, 0.3), (0, 0, 0.15), fr, rough=0.6, bevel=0.06)                              # step
+    if gold:
+        k.sphere(0.8, (0, 0.3, 12.0), "#fde047", emit=3.0)                                         # sun on top
+        for i in range(8):
+            a = math.radians(i * 45)
+            k.box((0.22, 0.2, 0.9), (1.3 * math.sin(a), 0.3, 12.0 + 1.3 * math.cos(a)), "#fde047",
+                  rot=(0, math.degrees(a), 0), emit=3.0, bevel=0.0)
+        for x in (-2.8, 2.8):
+            for z in (3.0, 6.0, 9.0):
+                k.sphere(0.25, (x, 0.75, z), "#ef4444" if z == 6.0 else "#22d3ee", emit=1.5)       # gems
+    else:
+        for (x, z, r) in ((-2.8, 8.4, 20), (2.9, 3.0, -15)):
+            k.box((0.9, 1.5, 0.12), (x, 0.0, z), "#2e2924", rot=(0, r, 0), bevel=0.0)              # chipped frame
+        k.box((1.6, 0.12, 2.2), (2.0, 0.72, 10.0), "#d1d5db", rot=(0, 0, 0), rough=1.0, bevel=0.0)  # cobweb
+    k.box((4.6, 0.2, 9.6), (0, -0.5, 5.0), inner if open_ else "#111111", emit=4.0 if open_ else 0.0, bevel=0.0)
+    # the leaf, hinged at x -2.3
+    pivot = (-2.3, 0.1)
+    ang = -100 if open_ else 0
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+
+    def part(size, lx, ly, lz, col, rough=0.5, emit=0.0, bevel=0.05, sph=None):
+        x, y = pivot[0] + lx * c - ly * s, pivot[1] + lx * s + ly * c
+        if sph:
+            k.sphere(sph, (x, y, lz), col, emit=emit)
+        else:
+            k.box(size, (x, y, lz), col, rot=(0, 0, ang), rough=rough, emit=emit, bevel=bevel)
+
+    if gold:
+        part((4.6, 0.35, 9.6), 2.3, 0, 5.0, leaf, rough=0.2, emit=0.35)
+        for z in (2.4, 5.0, 7.6):
+            part((3.6, 0.45, 1.8), 2.3, 0.05, z, band, rough=0.25, bevel=0.08)                     # panels
+        part(None, 4.0, 0.3, 4.8, knob, emit=2.0, sph=0.32)
+    else:
+        for i in range(4):                                                                     # planks
+            part((1.1, 0.35, 9.6 - 0.4 * (i % 2)), 0.6 + 1.15 * i, 0, 4.8 - 0.2 * (i % 2), "#6b6259" if i % 2 else "#5f574f",
+                 rough=0.95, bevel=0.03)
+        for z in (2.0, 7.8):
+            part((4.7, 0.45, 0.45), 2.3, 0.05, z, band, rough=0.8, bevel=0.03)                     # rusty bands
+        for (lx, lz, r) in ((1.3, 6.0, 25), (3.2, 4.0, -30)):
+            part((0.12, 0.42, 1.4), lx, 0.02, lz, "#c4a5ff", emit=5.0, bevel=0.0)                  # glowing cracks
+        part(None, 4.0, 0.3, 4.8, knob, emit=0.0, sph=0.3)
+    if open_:
+        _glow(k, "door_light", 9000.0, lc, (0, 2.5, 5.0), 2.5)
+    elif gold:
+        _glow(k, "door_shine", 2500.0, lc, (0, 3.0, 8.0), 2.0)
+    else:
+        _glow(k, "door_whisper", 900.0, lc, (0, 2.0, 5.0), 1.5)
+
+
+def gold_door(k):
+    _magic_door(k, True, False)
+
+
+def gold_door_open(k):
+    _magic_door(k, True, True)
+
+
+def old_door(k):
+    _magic_door(k, False, False)
+
+
+def old_door_open(k):
+    _magic_door(k, False, True)
+
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
@@ -991,7 +1094,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken"]}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken", "gold_door", "gold_door_open", "old_door", "old_door_open", "coin_pile"]}
 
 
 def build(name, parent=None):
