@@ -17,6 +17,9 @@ Styles (all face +y at yaw 0, base at z = 0, kid-sized so `scale` sets the size 
   gloop       Mr. Sour (2026-12-25): an ORIGINAL grumpy green blob, googly eyes, angry brows and frown, Santa hat,
               about 7 studs tall at scale 1. Options joined by ":": "smile" (grin, arms up), "nohat", "#hex" body
               colour, "hold" (purple shake in hand), "fat"
+  midnight    the Midnight Man (2026-12-27, original): the Lamp Man's tall thin body in a black coat with a cracked
+              old clock for a face, glowing red eyes, hands at twelve. "midnight:grin" = a glowing jagged red grin,
+              "midnight:reach" = arms forward. About 13 studs tall at scale 1
   puddle      a melted snowman: flat slushy puddle with the coal, carrot, scarf and hat lying in it
 
 Wing pivots are empties named "bugwing_L/R"; sets.prop() keyframes their flap along the prop's path.
@@ -26,7 +29,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "lampman", "snowman", "puddle", "gloop")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "lampman", "snowman", "puddle", "gloop", "midnight")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -211,13 +214,15 @@ def gatekeeper(k, pose="down", red=False):
             piv.rotation_euler = (math.radians(6), math.radians(sx * 6), 0)
 
 
-def lampman(k, pose="down"):
+def lampman(k, pose="down", head="lamp", grin=False):
     """The Lamp Man (lights out, 2026-12-21): a tall thin figure in a long dark coat, a broken streetlight lantern
     for a head (cracked glass, two glowing white eyes inside) and long thin arms with long fingers. About 13 studs
     tall at scale 1 (two kids). pose: "down" (arms hanging, fingers past the knees) or "reach" (arms forward)."""
     import bpy
     coat, coat2, iron, glass = "#3b4257", "#4a5269", "#59606e", "#5d6b85"
     eye = "#f4f7ff"
+    if head == "clock":
+        coat, coat2 = "#1c1d24", "#25262f"
     for sx in (-1, 1):                                                                    # thin legs + shoes
         k.box((0.55, 0.6, 3.6), (sx * 0.45, 0, 1.8), coat2, rough=0.8, bevel=0.06)
         k.box((0.7, 1.0, 0.35), (sx * 0.45, 0.2, 0.18), "#0b0c10", rough=0.6, bevel=0.06)
@@ -227,18 +232,43 @@ def lampman(k, pose="down"):
     for z in (5.0, 6.2, 7.4):
         k.cyl(0.09, 0.05, (0, 0.55, z), "#565d6e", rot=(90, 0, 0), bevel=0.0)             # buttons
     k.box((2.6, 1.1, 0.5), (0, 0, 8.6), coat2, rough=0.8, bevel=0.12)                     # bony shoulders
-    k.box((0.45, 0.45, 1.0), (0, 0, 9.3), iron, rough=0.5, bevel=0.05)                    # neck = lamp post
-    k.box((2.2, 2.0, 0.35), (0, 0, 9.9), iron, rough=0.45, bevel=0.06)                    # lantern base
-    k.box((1.9, 1.7, 1.9), (0, 0, 11.0), glass, rough=0.15, bevel=0.04)                   # dark cracked glass
-    for sx in (-1, 1):
-        k.box((0.15, 1.75, 1.95), (sx * 1.0, 0, 11.0), iron, rough=0.45, bevel=0.03)      # frame bars
-        k.box((0.5, 0.1, 0.36), (sx * 0.45, 0.9, 11.15), eye, emit=25.0, rough=0.3, bevel=0.03)   # eyes
-    k.box((1.95, 0.15, 0.15), (0, 0.88, 12.0), iron, rough=0.45, bevel=0.02)
-    k.box((1.6, 0.06, 0.06), (0.2, 0.88, 10.55), "#8a93a6", rot=(0, 25, 0), rough=0.4, bevel=0.0)   # crack
-    k.box((0.7, 0.06, 0.06), (-0.5, 0.88, 11.6), "#8a93a6", rot=(0, -40, 0), rough=0.4, bevel=0.0)
-    k.box((2.4, 2.2, 0.4), (0, 0, 12.15), iron, rough=0.45, bevel=0.06)                   # lantern roof
-    k.cyl(0.9, 0.5, (0, 0, 12.6), iron, r2=0.15, sides=4, rough=0.45, bevel=0.03)
-    for (lx, ly, lz, e) in ((0, 7.0, 7.0, 1800.0), (-5.0, -3.0, 9.0, 900.0)):          # cold key + rim: he reads at night
+    if head == "clock":                                                                    # the Midnight Man
+        k.box((0.45, 0.45, 1.0), (0, 0, 9.3), coat2, rough=0.6, bevel=0.05)                # thin neck
+        k.cyl(1.55, 0.7, (0, 0, 11.2), "#2a2420", rot=(90, 0, 0), sides=36, rough=0.4)      # dark brass case
+        k.cyl(1.32, 0.1, (0, 0.38, 11.2), "#7d7663", rot=(90, 0, 0), sides=36, rough=0.8)   # old stained face
+        for h in range(12):
+            a = math.radians(h * 30)
+            k.box((0.1, 0.05, 0.28 if h % 3 else 0.42), (1.1 * math.sin(a), 0.44, 11.2 + 1.1 * math.cos(a)),
+                  "#1a1a1a", rot=(0, math.degrees(a), 0), bevel=0.0)
+        for sx in (-1, 1):                                                                 # slanted glowing red eyes
+            k.box((0.5, 0.06, 0.2), (sx * 0.5, 0.5, 11.5), "#ff1408", rot=(0, sx * -22, 0), emit=45.0, bevel=0.02)
+        k.box((0.1, 0.05, 0.95), (0.0, 0.5, 11.65), "#1a1a1a", bevel=0.0)                  # hands at midnight
+        k.box((0.14, 0.05, 0.7), (0.06, 0.52, 11.52), "#1a1a1a", rot=(0, -8, 0), bevel=0.0)
+        for (x, z, r) in ((-0.9, 11.9, 40), (-0.6, 11.5, -35), (-0.75, 11.05, 30)):       # crack
+            k.box((0.06, 0.05, 0.5), (x, 0.47, z), "#3a3a3a", rot=(0, r, 0), bevel=0.0)
+        if grin:                                                                           # a wide jagged grin
+            for j_ in range(7):
+                x = -0.66 + 0.22 * j_
+                z = 10.72 - 0.12 * math.cos((j_ - 3) / 3.0 * 1.2)
+                k.box((0.16, 0.05, 0.2), (x, 0.5, z), "#ff2418", rot=(0, 45, 0), emit=18.0, bevel=0.0)
+        else:
+            k.box((0.8, 0.05, 0.09), (0, 0.5, 10.75), "#1a1a1a", bevel=0.0)                 # flat mouth line
+        k.box((0.5, 0.5, 0.4), (0, 0, 12.85), "#2a2420", rough=0.4, bevel=0.05)             # bell knob
+        eye = "#ff6050"
+    else:
+        k.box((0.45, 0.45, 1.0), (0, 0, 9.3), iron, rough=0.5, bevel=0.05)                    # neck = lamp post
+        k.box((2.2, 2.0, 0.35), (0, 0, 9.9), iron, rough=0.45, bevel=0.06)                    # lantern base
+        k.box((1.9, 1.7, 1.9), (0, 0, 11.0), glass, rough=0.15, bevel=0.04)                   # dark cracked glass
+        for sx in (-1, 1):
+            k.box((0.15, 1.75, 1.95), (sx * 1.0, 0, 11.0), iron, rough=0.45, bevel=0.03)      # frame bars
+            k.box((0.5, 0.1, 0.36), (sx * 0.45, 0.9, 11.15), eye, emit=25.0, rough=0.3, bevel=0.03)   # eyes
+        k.box((1.95, 0.15, 0.15), (0, 0.88, 12.0), iron, rough=0.45, bevel=0.02)
+        k.box((1.6, 0.06, 0.06), (0.2, 0.88, 10.55), "#8a93a6", rot=(0, 25, 0), rough=0.4, bevel=0.0)   # crack
+        k.box((0.7, 0.06, 0.06), (-0.5, 0.88, 11.6), "#8a93a6", rot=(0, -40, 0), rough=0.4, bevel=0.0)
+        k.box((2.4, 2.2, 0.4), (0, 0, 12.15), iron, rough=0.45, bevel=0.06)                   # lantern roof
+        k.cyl(0.9, 0.5, (0, 0, 12.6), iron, r2=0.15, sides=4, rough=0.45, bevel=0.03)
+    for (lx, ly, lz, e) in (((0, 7.0, 4.0, 500.0), (-5.0, -3.0, 9.0, 900.0)) if head == "clock" else
+                            ((0, 7.0, 7.0, 1800.0), (-5.0, -3.0, 9.0, 900.0))):          # cold key + rim: he reads at night
         Lk = bpy.data.lights.new("lampman_key", "POINT")
         Lk.energy = e
         Lk.color = (0.62, 0.72, 1.0)
@@ -249,8 +279,8 @@ def lampman(k, pose="down"):
         ok_.parent = k.root
         ok_.location = (lx, ly, lz)
     L = bpy.data.lights.new("lampman_glow", "POINT")                                      # eye glow on his coat
-    L.energy = 120.0
-    L.color = (0.85, 0.9, 1.0)
+    L.energy = 260.0 if head == "clock" else 120.0
+    L.color = (1.0, 0.25, 0.2) if head == "clock" else (0.85, 0.9, 1.0)
     L.shadow_soft_size = 0.3
     gl = bpy.data.objects.new("lampman_glow", L)
     bpy.context.scene.collection.objects.link(gl)
@@ -416,6 +446,9 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
     elif style == "lampman":                         # "lampman", "lampman:reach"
         lampman(k, pose="reach" if arg == "reach" else "down")
+    elif style == "midnight":                        # "midnight[:reach][:grin]": the Midnight Man (clock face)
+        o_ = arg.split(":") if arg else []
+        lampman(k, pose="reach" if "reach" in o_ else "down", head="clock", grin="grin" in o_)
     elif style == "snowman":                         # "snowman", "snowman:evil", "snowman:#2563eb" (scarf)
         opts = arg.split(":") if arg else []
         snowman(k, evil="evil" in opts, scarf=next((o for o in opts if o.startswith("#")), "#d6262e"))
