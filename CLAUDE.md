@@ -75,3 +75,4 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 | `bounce/render/`, `bounce/render/setlib/` | sets (built-in and saved) |
 | `examples/demo/` | the smallest complete example (script.txt + plan.json) |
 | `assets/` | characters, set models, sounds, textures, fonts |
+| `other_channel/plushpop_3d/` | "PlushPop 3D": the user's approved cartoon style for ANOTHER channel. Not for this channel; wait for their plan (see NOTES.md) |
