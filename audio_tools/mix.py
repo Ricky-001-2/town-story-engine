@@ -27,6 +27,7 @@ SFX = {
     'rise': lambda: np.sin(2 * np.pi * np.cumsum(300 + 900 * (t_(0.5) / 0.5) ** 2) / SR) * np.sin(np.pi * t_(0.5) / 0.5) * 0.6,   # floating up, growing
     'fall': lambda: np.sin(2 * np.pi * np.cumsum(1100 - 800 * (t_(0.5) / 0.5)) / SR) * np.sin(np.pi * t_(0.5) / 0.5) * 0.6,
     'tick': lambda: tone(2400, 0.04, 0.001, (1,)) * 0.5,
+    'ring': lambda: (np.sin(2 * np.pi * 1300 * t_(1.1)) + 0.8 * np.sin(2 * np.pi * 1650 * t_(1.1))) * (np.sin(2 * np.pi * 20 * t_(1.1)) > 0) * np.minimum(1, t_(1.1) / 0.01) * np.minimum(1, (1.1 - t_(1.1)) / 0.05) * 0.5,   # phone ring (trill)
     'doorbell': lambda: np.concatenate([tone(659.3, 0.55, 0.003, (1, 0.5, 0.2)), tone(523.3, 0.9, 0.003, (1, 0.5, 0.2))]) * 0.7,   # ding-dong
 }
 def bed(d):  # 112 bpm, C major I-V-vi-IV, marimba plucks + soft bass + shaker. Deliberately simple and quiet.
