@@ -948,7 +948,7 @@ def purple_shake(k):
     k.cyl(0.05, 0.9, (0.1, 0, 1.3), "#f43f5e", rot=(0, 12, 0), rough=0.4)
 
 
-def _clock(k, broken):
+def _clock(k, broken, three=False):
     """The town clock on a post (face toward +y, centre at z 8.5, 4.6 wide). Hands at 11:59 (one minute to
     midnight); broken: tilted face, a crack, the hands hanging down, a spring popping out."""
     k.box((0.6, 0.6, 6.4), (0, -0.3, 3.2), "#374151", bevel=0.05)                      # post
@@ -962,7 +962,10 @@ def _clock(k, broken):
         big = h % 3 == 0
         k.box((0.16 if big else 0.1, 0.06, 0.45 if big else 0.28), (1.7 * _m.sin(a), 0.44, 8.5 + 1.7 * _m.cos(a)),
               "#111827", rot=(0, _m.degrees(a), 0), bevel=0.0)
-    if not broken:
+    if three:                                                                            # frozen at 3:00
+        k.box((0.16, 0.06, 1.1), (0.55, 0.5, 8.5), "#111827", rot=(0, 90, 0), bevel=0.0)          # hour hand
+        k.box((0.1, 0.06, 1.6), (0.0, 0.54, 8.5 + 0.8), "#111827", bevel=0.0)       # minute hand
+    elif not broken:
         k.box((0.16, 0.06, 1.1), (0.08, 0.5, 8.5 + 0.55), "#111827", rot=(0, -8, 0), bevel=0.0)        # hour hand
         k.box((0.1, 0.06, 1.6), (0.0, 0.54, 8.5 + 0.8), "#111827", bevel=0.0)       # minute hand
     else:
@@ -982,6 +985,20 @@ def town_clock(k):
 
 def town_clock_broken(k):
     _clock(k, True)
+
+
+def town_clock_three(k):
+    """The town clock stopped at three o'clock (video 023)."""
+    _clock(k, False, three=True)
+
+
+def backpack(k):
+    """A school backpack held out in one hand: body, front pocket, flap, top handle."""
+    k.box((1.1, 0.55, 1.35), (0, 0, 0), "#2563eb", bevel=0.18, rough=0.6)
+    k.box((0.85, 0.2, 0.6), (0, 0.33, -0.28), "#1d4ed8", bevel=0.08, rough=0.6)
+    k.box((1.12, 0.6, 0.35), (0, 0.02, 0.55), "#1e40af", bevel=0.1, rough=0.6)
+    k.box((0.5, 0.08, 0.08), (0, 0, 0.78), "#111827", bevel=0.02)
+    k.box((0.12, 0.05, 0.12), (0, 0.45, -0.05), "#facc15", bevel=0.01)
 
 def coin_pile(k):
     """A mountain of gold coins: a 6-wide heap, 3.6 tall, with loose coins around and a few glints."""
@@ -1099,7 +1116,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken", "gold_door", "gold_door_open", "old_door", "old_door_open", "coin_pile", "gold_door_nohandle"]}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken", "town_clock_three", "backpack", "gold_door", "gold_door_open", "old_door", "old_door_open", "coin_pile", "gold_door_nohandle"]}
 
 
 def build(name, parent=None):

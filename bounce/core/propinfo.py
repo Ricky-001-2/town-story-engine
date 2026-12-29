@@ -104,6 +104,8 @@ PROPS = {
     "thought_cloud": dict(size=(3.2, 2.2, 2.8)),
     "town_clock": dict(size=(4.6, 1.0, 11.8)),
     "town_clock_broken": dict(size=(4.6, 1.0, 11.8)),
+    "town_clock_three": dict(size=(4.6, 1.0, 11.8)),
+    "backpack": dict(size=(1.1, 0.6, 1.4), hand=True),
     "paper_mountain": dict(size=(2.0, 1.5, 4.0)),
     "purple_shake": dict(size=(0.7, 0.7, 1.4), hand=True),
     **{"lies_%d" % n: dict(size=(2.8, 0.3, 2.0)) for n in (0, 2, 4, 5, 9, 11, 12, 47, 48)},
