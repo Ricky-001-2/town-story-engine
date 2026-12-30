@@ -963,7 +963,7 @@ def _clock(k, broken, three=False):
         k.box((0.16 if big else 0.1, 0.06, 0.45 if big else 0.28), (1.7 * _m.sin(a), 0.44, 8.5 + 1.7 * _m.cos(a)),
               "#111827", rot=(0, _m.degrees(a), 0), bevel=0.0)
     if three:                                                                            # frozen at 3:00
-        k.box((0.16, 0.06, 1.1), (0.55, 0.5, 8.5), "#111827", rot=(0, 90, 0), bevel=0.0)          # hour hand
+        k.box((0.16, 0.06, 1.1), (-0.55, 0.5, 8.5), "#111827", rot=(0, 90, 0), bevel=0.0)          # hour hand
         k.box((0.1, 0.06, 1.6), (0.0, 0.54, 8.5 + 0.8), "#111827", bevel=0.0)       # minute hand
     elif not broken:
         k.box((0.16, 0.06, 1.1), (0.08, 0.5, 8.5 + 0.55), "#111827", rot=(0, -8, 0), bevel=0.0)        # hour hand
