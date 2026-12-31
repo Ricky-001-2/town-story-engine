@@ -1000,6 +1000,32 @@ def backpack(k):
     k.box((0.5, 0.08, 0.08), (0, 0, 0.78), "#111827", bevel=0.02)
     k.box((0.12, 0.05, 0.12), (0, 0.45, -0.05), "#facc15", bevel=0.01)
 
+def tower_top(k):
+    """The back wall of the town clock tower top (video 025): brick wall with a big clock face stopped at 3:00.
+    Origin at the wall's foot; face toward +y (seen from the front, -x is screen right). Pair with tower_floor."""
+    import math as _m
+    k.box((16, 0.8, 10), (0, 0, 5), "#9a3b2e", bevel=0.05, rough=0.9)                          # back wall
+    k.box((16.4, 1.0, 0.4), (0, 0, 10.2), "#d6d3d1", bevel=0.05)                                # wall cap
+    k.cyl(3.6, 0.5, (0, 0.6, 6.2), "#b8860b", rot=(90, 0, 0), sides=48, rough=0.3)             # gold rim
+    k.cyl(3.2, 0.1, (0, 0.9, 6.2), "#fff8e1", rot=(90, 0, 0), sides=48, emit=0.6)              # face
+    for h in range(12):
+        a = _m.radians(h * 30)
+        big = h % 3 == 0
+        k.box((0.26 if big else 0.16, 0.06, 0.7 if big else 0.42), (2.7 * _m.sin(a), 1.0, 6.2 + 2.7 * _m.cos(a)),
+              "#111827", rot=(0, _m.degrees(a), 0), bevel=0.0)
+    k.box((0.26, 0.06, 1.8), (-0.9, 1.05, 6.2), "#111827", rot=(0, 90, 0), bevel=0.0)           # hour hand -> 3
+    k.box((0.16, 0.06, 2.6), (0, 1.08, 6.2 + 1.3), "#111827", bevel=0.0)                        # minute hand -> 12
+    k.sphere(0.28, (0, 1.1, 6.2), "#b8860b")
+
+
+def tower_floor(k):
+    """The stone floor of the clock tower top with low brick side parapets (16 x 10, top at z 0.4)."""
+    k.box((16, 10, 0.4), (0, 0, 0.2), "#6b7280", bevel=0.05, rough=0.8)
+    for x in (-7.6, 7.6):
+        k.box((0.8, 10, 1.6), (x, 0, 1.2), "#9a3b2e", bevel=0.05, rough=0.9)
+        k.box((1.0, 10.2, 0.25), (x, 0, 2.1), "#d6d3d1", bevel=0.03)
+
+
 def coin_pile(k):
     """A mountain of gold coins: a 6-wide heap, 3.6 tall, with loose coins around and a few glints."""
     rng = random.Random(7)
@@ -1116,7 +1142,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "watch birthday_cake balloons baby photo giant_watch dino_light dino_light_on gold_remote coins present present_green cookie_plate cookie_note quill list_scroll "
-    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken", "town_clock_three", "backpack", "gold_door", "gold_door_open", "old_door", "old_door_open", "coin_pile", "gold_door_nohandle"]}
+    "elf_desk cookie_stack cookie_tower contest_table battery_100 battery_80 battery_40 battery_12 battery_3 battery_0 power_cable friends_0 friends_1 friends_2 friends_50 friends_100 friends_1000 moving_box").split() + ["lies_%d" % n for n in LIES] + ["thought_cloud", "paper_mountain", "purple_shake", "town_clock", "town_clock_broken", "town_clock_three", "tower_top", "tower_floor", "backpack", "gold_door", "gold_door_open", "old_door", "old_door_open", "coin_pile", "gold_door_nohandle"]}
 
 
 def build(name, parent=None):
