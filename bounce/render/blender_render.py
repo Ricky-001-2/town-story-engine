@@ -537,7 +537,8 @@ for i, fr in enumerate(frames):
     cam.location = c["pos"]
     cam.rotation_quaternion = cam_quat(c["pos"], c["target"], c["roll"])
     cam.data.angle = math.radians(c["fov"])
-    cam.data.shift_x, cam.data.shift_y = c["sx"], c["sy"]
+    _k = RES[1] / float(max(RES))          # shift is in frame heights; Blender counts the larger side (16:9 films)
+    cam.data.shift_x, cam.data.shift_y = c["sx"] * _k, c["sy"] * _k
     cam.keyframe_insert("location", frame=f)
     cam.keyframe_insert("rotation_quaternion", frame=f)
     cam.data.keyframe_insert("lens", frame=f)

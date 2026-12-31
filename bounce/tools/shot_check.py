@@ -13,7 +13,7 @@ Flags, per shot (sampled just after the cut and at its middle):
 """
 import math
 
-ASPECT = 9 / 16.0
+ASPECT = float(__import__('os').environ.get('BOUNCE_ASPECT', 9 / 16.0))  # BOUNCE_ASPECT=1.7778 for 16:9 films
 
 
 def _sub(a, b):

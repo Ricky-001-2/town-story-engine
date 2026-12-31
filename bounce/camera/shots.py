@@ -46,7 +46,7 @@ except Exception:  # pragma: no cover
     _BE = None
 
 F = 1 / 30.0
-ASPECT = 9 / 16.0           # frame width / height (portrait)
+ASPECT = float(__import__('os').environ.get('BOUNCE_ASPECT', 9 / 16.0))  # BOUNCE_ASPECT=1.7778 for 16:9 films           # frame width / height (portrait)
 
 P = dict(
     # ---- framing (camera_look.md 8; critique r1 #1/#3: ref head tops 30-41 % from the top, median 34 %)

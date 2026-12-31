@@ -1420,6 +1420,54 @@ def build_effects(data):
                 for j, sc in enumerate(seq):
                     ob.scale = (sz * sc, sz * sc, sz * sc)
                     ob.keyframe_insert("scale", frame=fs + j)
+        elif kind == "flame":
+            # a flickering ball of fire held at pos (a power awakening): white core, orange body, warm light
+            col = e.get("color", "#ff7a1a")
+            dur = max(2, int(round(e.get("dur", 1.5) * fps)))
+            sz = e.get("size", 0.6)
+            pos = Vector(e["pos"])
+            grow = max(1, int(round(0.25 * fps)))
+            layers = [(col, 9.0, 1.0), ("#ffd27a", 14.0, 0.62), ("#fff6d8", 22.0, 0.34)]
+            for li, (c_, g_, s_) in enumerate(layers):
+                fm = emit_mat("flame_%s" % c_.lstrip("#"), c_, g_)
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1)
+                ob = bpy.context.object
+                ob.data.materials.append(fm)
+                ob.visible_shadow = False
+                _key_life(ob, f0, f0 + dur)
+                for f in range(f0, f0 + dur + 1):
+                    u = min(1.0, (f - f0) / grow)
+                    fl = 1.0 + rng.uniform(-0.12, 0.12)
+                    sc = sz * s_ * _ease_out(u) * fl
+                    ob.scale = (sc, sc, sc * (1.35 + rng.uniform(-0.1, 0.15)))
+                    ob.location = pos + Vector((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), sc * 0.25))
+                    ob.keyframe_insert("location", frame=f)
+                    ob.keyframe_insert("scale", frame=f)
+            for j in range(int(e.get("embers", 8))):                     # embers drifting up
+                fm = emit_mat("flame_ember", "#ffb347", 16.0)
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=6, ring_count=4, radius=1)
+                ob = bpy.context.object
+                ob.data.materials.append(fm)
+                ob.visible_shadow = False
+                fs = f0 + grow + int(rng.uniform(0, max(1, dur - grow - 8)))
+                life = int(rng.uniform(8, 16))
+                _key_life(ob, fs, fs + life)
+                d = Vector((rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), 1.0))
+                for f in range(fs, fs + life + 1):
+                    u = (f - fs) / life
+                    ob.location = pos + d * (1.6 * sz * 3 * u)
+                    s2 = 0.07 * (1 - u)
+                    ob.scale = (s2, s2, s2)
+                    ob.keyframe_insert("location", frame=f)
+                    ob.keyframe_insert("scale", frame=f)
+            L = bpy.data.lights.new("flame_light", "POINT")
+            L.color = (1.0, 0.55, 0.2)
+            L.shadow_soft_size = 0.5
+            lo = _link(bpy.data.objects.new("flame_light", L))
+            lo.location = pos + Vector((0, 0.3, 0.4))
+            for f in (f0 - 1, f0, f0 + grow, f0 + dur, f0 + dur + 1):
+                L.energy = 0.0 if f in (f0 - 1, f0, f0 + dur + 1) else e.get("light", 900.0)
+                L.keyframe_insert("energy", frame=f)
         elif kind == "firework":
             # a glowing shell rises, then bursts into n coloured sparks that fly out, droop and fade
             col = e.get("color", "#ffd84d")

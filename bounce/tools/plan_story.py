@@ -61,6 +61,15 @@ AUTO = [("medium", "chest", 20), ("wide", "chest", -35), ("close", "chest", 10),
         ("medium", "ground", -50), ("wide", "high", 120), ("close", "chest", -25)]
 
 
+
+_CINE_KEYS = ("drift", "orbit", "orbit_drift", "dolly", "decay", "pan", "tilt", "fov", "el", "roll", "side")
+
+
+def _cine(sh):
+    """Film camera extras a shot may carry (slow ease = decay ~0.96, dolly ~0.8 = real camera travel)."""
+    return {k: sh[k] for k in _CINE_KEYS if k in sh}
+
+
 def _words(text):
     return [w for w in text.split() if w.strip()]
 
@@ -892,7 +901,7 @@ def build_beat(plan, i):
             base_az = sh.get("az", 0)
             for daz in (0, 45, -45, 90, -90, 135, -135):      # auto-rotate until no cast member blocks the lens
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
-                           az=base_az + daz, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
+                           az=base_az + daz, move=sh.get("move", "push"), amount=sh.get("amount", 0.25), **_cine(sh),
                            follow=sh.get("follow", False), pose_t=at(sh["pose_at"]) if "pose_at" in sh else None,
                            world_az=sh.get("world_az", False))
                 if not others or not _blocked(S, t, others):
@@ -901,7 +910,7 @@ def build_beat(plan, i):
                 c = None
             if c is None:
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
-                           az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
+                           az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25), **_cine(sh),
                            follow=sh.get("follow", False), world_az=sh.get("world_az", False))
             if "kick" in sh:
                 C.kick(c, at(sh["kick"]))

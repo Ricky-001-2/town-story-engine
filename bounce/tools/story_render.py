@@ -120,8 +120,12 @@ for k, w in enumerate(words):
 ov_path = os.path.join(clip, "overlays.json")     # optional: watch displays, sepia flashbacks, photo looks
 if os.path.exists(ov_path):
     post.overlays(fdir, json.load(open(ov_path)), FPS)
-data = dict(fps=FPS, captions=caps, effects=[])
-post.captions(fdir, data)
+if os.environ.get("FILM"):                         # 16:9 films: letterbox + sentence subtitles, no word captions
+    import film_post
+    film_post.film(fdir, tm, FPS)
+else:
+    data = dict(fps=FPS, captions=caps, effects=[])
+    post.captions(fdir, data)
 
 # ------------------------------------------------------------------ 4. audio + encode
 subprocess.run([sys.executable, os.path.join(ROOT, "audio_tools", "mix.py"), "%.3f" % tm["duration"]], cwd=clip,
