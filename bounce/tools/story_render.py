@@ -122,7 +122,8 @@ if os.path.exists(ov_path):
     post.overlays(fdir, json.load(open(ov_path)), FPS)
 if os.environ.get("FILM"):                         # 16:9 films: letterbox + sentence subtitles, no word captions
     import film_post
-    film_post.film(fdir, tm, FPS)
+    cp_ = os.path.join(clip, "cards.json")
+    film_post.film(fdir, tm, FPS, cards=json.load(open(cp_)) if os.path.exists(cp_) else None)
 else:
     data = dict(fps=FPS, captions=caps, effects=[])
     post.captions(fdir, data)
