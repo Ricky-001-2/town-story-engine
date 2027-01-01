@@ -1,6 +1,6 @@
 # Handoff: make "The Eighth God" film on the user's own PC
 
-You are Claude Code running LOCALLY on the user's Windows laptop (ASUS, NVIDIA GTX 1650 Ti, 16 GB RAM).
+You are Claude Code running LOCALLY on the user's Windows laptop (ASUS TUF Gaming FX505GT: NVIDIA GTX 1650 4 GB (not Ti) + Intel UHD 630, i5-9300H, 16 GB RAM, ~830 GB free).
 The earlier work was done in a cloud session with no graphics card; the user moved here so Blender can
 draw on the GPU. Read CLAUDE.md first (beginner user: plain, friendly words; do the work for them).
 
@@ -12,7 +12,7 @@ draw on the GPU. Read CLAUDE.md first (beginner user: plain, friendly words; do 
 4. keys.env: the user must paste their own ElevenLabs key as `ELEVENLABS_API_KEY=...` (never in chat).
    Voice: "Little Dude II" id fBD19tfE58bkETeiwUoC, model eleven_v3 (see settings.json / audio_tools).
 5. Graphics driver: check the installed NVIDIA driver (`nvidia-smi`, or Device Manager) and compare it with
-   the newest **NVIDIA Studio Driver** for the GTX 1650 Ti (laptop/notebook) on nvidia.com/drivers or in the
+   the newest **NVIDIA Studio Driver** for the GTX 1650 (notebook, not Ti) on nvidia.com/drivers or in the
    NVIDIA app. The user wants the Studio driver (not Game Ready). Tell them the current and newest version;
    they click the installer themselves (it may restart the screen). Re-check `nvidia-smi` afterwards.
 6. GPU: EEVEE uses the GPU automatically. In Blender Preferences > System make sure the NVIDIA card is
