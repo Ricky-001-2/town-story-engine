@@ -11,7 +11,11 @@ draw on the GPU. Read CLAUDE.md first (beginner user: plain, friendly words; do 
 3. Run `python setup_check.py --fix`. It writes settings.json (finds Blender).
 4. keys.env: the user must paste their own ElevenLabs key as `ELEVENLABS_API_KEY=...` (never in chat).
    Voice: "Little Dude II" id fBD19tfE58bkETeiwUoC, model eleven_v3 (see settings.json / audio_tools).
-5. GPU: EEVEE uses the GPU automatically. In Blender Preferences > System make sure the NVIDIA card is
+5. Graphics driver: check the installed NVIDIA driver (`nvidia-smi`, or Device Manager) and compare it with
+   the newest **NVIDIA Studio Driver** for the GTX 1650 Ti (laptop/notebook) on nvidia.com/drivers or in the
+   NVIDIA app. The user wants the Studio driver (not Game Ready). Tell them the current and newest version;
+   they click the installer themselves (it may restart the screen). Re-check `nvidia-smi` afterwards.
+6. GPU: EEVEE uses the GPU automatically. In Blender Preferences > System make sure the NVIDIA card is
    used (Windows: Settings > Display > Graphics > Blender > High performance). Check a test frame's speed.
 
 ## 2. The film (16:9 YouTube short film, cinematic)
