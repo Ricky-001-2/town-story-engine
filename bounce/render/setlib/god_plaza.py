@@ -13,22 +13,32 @@ from sets import Batch, mat, emit_mat
 def build(rng, lk):
     grass = mat("gp_grass", "#6fb64a", 0.9)
     S.plane("gp_base", -900, -900, 900, 900, -0.02, grass)
-    stone = mat("gp_stone", "#d6d0c4", 0.75)
-    stone2 = mat("gp_stone2", "#bfb8aa", 0.8)
-    edge = mat("gp_edge", "#8c8577", 0.85)
+    stones = [S.tex_mat("gp_stone%d" % i, "concrete", tile=t, tint=c, tint_mix=0.6, rough=0.72, normal=1.0)
+              for i, (c, t) in enumerate((("#cfc6b4", 6.0), ("#b5ab9a", 5.0), ("#a0988b", 7.0), ("#c4b194", 5.5)))]
+    stone = stones[0]
+    edge = S.tex_mat("gp_edge", "concrete", tile=5.0, tint="#7d7567", tint_mix=0.6, rough=0.85, normal=1.0)
     B = Batch("gp_plaza")
     # paving: concentric rings of slabs
-    for ring, (r0, r1) in enumerate(((0.0, 6.0), (6.0, 12.0), (12.0, 18.0), (18.0, 24.0), (24.0, 30.0))):
-        n = max(1, int(2 * math.pi * (r0 + r1) / 2 / 4.5))
+    rings = [0.0, 6.0, 8.6, 11.4, 12.4, 15.2, 18.0, 19.0, 21.8, 24.6, 27.2, 30.0]      # wide courses, thin dark bands
+    for ring, (r0, r1) in enumerate(zip(rings, rings[1:])):
+        band = r1 - r0 < 1.5
+        n = max(1, int(2 * math.pi * (r0 + r1) / 2 / (1.6 if band else 3.2)))
         for k in range(n):
             a = 2 * math.pi * (k + 0.5 * (ring % 2)) / n
             r = (r0 + r1) / 2
-            w = 2 * math.pi * r / n - 0.25 if r0 > 0 else 0
+            w = 2 * math.pi * r / n - 0.12 if r0 > 0 else 0
             if r0 == 0:
                 continue
-            m = stone if (k + ring) % 3 else stone2
-            S_box_rot(B, (math.cos(a) * r, math.sin(a) * r, 0.05), (r1 - r0 - 0.25, w, 0.14), a, m)
-    B.box((0, 0, 0.05), (8.2, 8.2, 0.14), stone)
+            m = edge if band else stones[rng.randrange(4)]
+            S_box_rot(B, (math.cos(a) * r, math.sin(a) * r, 0.05 + rng.uniform(-0.02, 0.0)),
+                      (r1 - r0 - 0.12, w, 0.14), a, m)
+    for i, (r0, r1) in enumerate(((0.0, 2.9), (2.98, 4.1), (4.18, 5.95))):     # round centre stone and two rings
+        n = 48
+        vs, fs = B.parts.setdefault((stones[1], edge, stones[3])[i], ([], []))
+        o = len(vs)
+        for r in (r0, r1):
+            vs.extend((math.cos(2 * math.pi * k / n) * r, math.sin(2 * math.pi * k / n) * r, 0.12) for k in range(n))
+        fs.extend((o + k, o + n + k, o + n + (k + 1) % n, o + (k + 1) % n) for k in range(n))
     grout = mat("gp_grout", "#6f685d", 0.9)
     for k in range(72):                                    # grout disc under the slabs (no grass in the gaps)
         a = 2 * math.pi * k / 72

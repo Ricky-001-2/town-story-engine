@@ -1,6 +1,6 @@
 {
   "use": "the eighth god town: round stone plaza with seven giant god statues, naming circle, colourful houses; look {\"circle\": \"gold|purple|off\"}",
-  "look": "dusk",
+  "look": "god_dusk",
   "surface": "concrete",
   "ambience": null,
   "stage": [-14, -14, 14, 14],

@@ -1,0 +1,557 @@
+{
+ "cast": {
+  "tobi": "tobi",
+  "jax": "jax",
+  "mia": "mia",
+  "ben": "ben",
+  "lily": "lily",
+  "theo": "theo"
+ },
+ "beats": [
+  {
+   "text": "In this town, the gods decide who you are.",
+   "set": "god_plaza",
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "god_zephra",
+     "name": "zephra",
+     "pos": [
+      -19.05,
+      11.0,
+      0.1
+     ],
+     "yaw": -120.0
+    },
+    {
+     "prop": "god_maris",
+     "name": "maris",
+     "pos": [
+      -21.67,
+      -3.82,
+      0.1
+     ],
+     "yaw": -80.0
+    },
+    {
+     "prop": "god_pyros",
+     "name": "pyros",
+     "pos": [
+      -14.14,
+      -16.85,
+      0.1
+     ],
+     "yaw": -40.0
+    },
+    {
+     "prop": "god_solarn",
+     "name": "solarn",
+     "pos": [
+      0.0,
+      -22.0,
+      0.1
+     ],
+     "yaw": 0.0
+    },
+    {
+     "prop": "god_voltus",
+     "name": "voltus",
+     "pos": [
+      14.14,
+      -16.85,
+      0.1
+     ],
+     "yaw": 40.0
+    },
+    {
+     "prop": "god_terran",
+     "name": "terran",
+     "pos": [
+      21.67,
+      -3.82,
+      0.1
+     ],
+     "yaw": 80.0
+    },
+    {
+     "prop": "god_sylva",
+     "name": "sylva",
+     "pos": [
+      19.05,
+      11.0,
+      0.1
+     ],
+     "yaw": 120.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "ring",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      52,
+      52,
+      14
+     ]
+    }
+   ],
+   "place": {
+    "tobi": [
+     -2.5,
+     -13,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "tobi",
+     "do": "run",
+     "to": [
+      0,
+      1
+     ],
+     "at": 0.0
+    },
+    {
+     "who": "tobi",
+     "do": "look",
+     "nod": -16,
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w0",
+     "on": "tobi",
+     "size": "wide",
+     "height": "ground",
+     "az": 8,
+     "move": "pull",
+     "amount": 0.1,
+     "follow": true
+    },
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w4",
+     "on": "prop:solarn",
+     "size": 0.95,
+     "height": "ground",
+     "az": 14,
+     "move": "push",
+     "amount": 0.14
+    },
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w6",
+     "on": "tobi",
+     "size": "close",
+     "height": "chest",
+     "az": -24,
+     "move": "push",
+     "amount": 0.14
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w4-0.15",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Seven giant statues stand above the rooftops.",
+   "set": "god_plaza",
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "god_zephra",
+     "name": "zephra",
+     "pos": [
+      -19.05,
+      11.0,
+      0.1
+     ],
+     "yaw": -120.0
+    },
+    {
+     "prop": "god_maris",
+     "name": "maris",
+     "pos": [
+      -21.67,
+      -3.82,
+      0.1
+     ],
+     "yaw": -80.0
+    },
+    {
+     "prop": "god_pyros",
+     "name": "pyros",
+     "pos": [
+      -14.14,
+      -16.85,
+      0.1
+     ],
+     "yaw": -40.0
+    },
+    {
+     "prop": "god_solarn",
+     "name": "solarn",
+     "pos": [
+      0.0,
+      -22.0,
+      0.1
+     ],
+     "yaw": 0.0
+    },
+    {
+     "prop": "god_voltus",
+     "name": "voltus",
+     "pos": [
+      14.14,
+      -16.85,
+      0.1
+     ],
+     "yaw": 40.0
+    },
+    {
+     "prop": "god_terran",
+     "name": "terran",
+     "pos": [
+      21.67,
+      -3.82,
+      0.1
+     ],
+     "yaw": 80.0
+    },
+    {
+     "prop": "god_sylva",
+     "name": "sylva",
+     "pos": [
+      19.05,
+      11.0,
+      0.1
+     ],
+     "yaw": 120.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "ring",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      52,
+      52,
+      14
+     ]
+    }
+   ],
+   "place": {
+    "tobi": [
+     0,
+     1,
+     180
+    ]
+   },
+   "do": [],
+   "shots": [
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w0",
+     "on": "prop:zephra",
+     "size": 1.0,
+     "height": "ground",
+     "az": -16,
+     "move": "push",
+     "amount": 0.14
+    },
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w2",
+     "on": "prop:maris",
+     "size": 1.0,
+     "height": "ground",
+     "az": 18,
+     "move": "pull",
+     "amount": 0.1
+    },
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w3",
+     "on": "prop:ring",
+     "size": 0.62,
+     "height": "high",
+     "az": 18,
+     "move": "orbit",
+     "amount": 0.06,
+     "orbit": 10,
+     "orbit_drift": 0.25
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w3-0.15",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "And when you turn thirteen, one of them gives you a power.",
+   "set": "god_plaza",
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "god_zephra",
+     "name": "zephra",
+     "pos": [
+      -19.05,
+      11.0,
+      0.1
+     ],
+     "yaw": -120.0
+    },
+    {
+     "prop": "god_maris",
+     "name": "maris",
+     "pos": [
+      -21.67,
+      -3.82,
+      0.1
+     ],
+     "yaw": -80.0
+    },
+    {
+     "prop": "god_pyros",
+     "name": "pyros",
+     "pos": [
+      -14.14,
+      -16.85,
+      0.1
+     ],
+     "yaw": -40.0
+    },
+    {
+     "prop": "god_solarn",
+     "name": "solarn",
+     "pos": [
+      0.0,
+      -22.0,
+      0.1
+     ],
+     "yaw": 0.0
+    },
+    {
+     "prop": "god_voltus",
+     "name": "voltus",
+     "pos": [
+      14.14,
+      -16.85,
+      0.1
+     ],
+     "yaw": 40.0
+    },
+    {
+     "prop": "god_terran",
+     "name": "terran",
+     "pos": [
+      21.67,
+      -3.82,
+      0.1
+     ],
+     "yaw": 80.0
+    },
+    {
+     "prop": "god_sylva",
+     "name": "sylva",
+     "pos": [
+      19.05,
+      11.0,
+      0.1
+     ],
+     "yaw": 120.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "ring",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      52,
+      52,
+      14
+     ]
+    }
+   ],
+   "place": {
+    "mia": [
+     -8.5,
+     -3,
+     -62
+    ],
+    "ben": [
+     -7.2,
+     -6.5,
+     -45
+    ],
+    "tobi": [
+     7.2,
+     -1.5,
+     75
+    ],
+    "lily": [
+     8.6,
+     -5,
+     58
+    ],
+    "theo": [
+     5.6,
+     -8,
+     32
+    ],
+    "jax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "jax",
+     "do": "look",
+     "nod": -12,
+     "at": 0.1
+    },
+    {
+     "who": "tobi",
+     "do": "face",
+     "face": "shock",
+     "at": "w8"
+    },
+    {
+     "who": "jax",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 100,
+      "rarm.twist": 10,
+      "head.nod": 6
+     },
+     "face": "joy",
+     "at": "w8",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w0",
+     "on": "jax",
+     "size": 0.62,
+     "height": "ground",
+     "az": -12,
+     "move": "push",
+     "amount": 0.14
+    },
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w4",
+     "on": "tobi",
+     "size": "close",
+     "height": "chest",
+     "az": 18,
+     "move": "push",
+     "amount": 0.14
+    },
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w5-0.2",
+     "on": "prop:pyros",
+     "size": 0.95,
+     "height": "ground",
+     "az": -14,
+     "move": "push",
+     "amount": 0.14
+    },
+    {
+     "decay": 0.955,
+     "dolly": 0.75,
+     "drift": 0.18,
+     "at": "w8",
+     "on": "jax",
+     "size": "medium",
+     "height": "chest",
+     "az": 22,
+     "move": "push",
+     "amount": 0.22
+    }
+   ],
+   "fx": [
+    {
+     "kind": "flame",
+     "at": "w8+0.15",
+     "pos": [
+      1.5,
+      1.6,
+      4.1
+     ],
+     "size": 0.55,
+     "dur": 1.6,
+     "light": 130,
+     "color": "#ff4a0a"
+    }
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w8",
+     0.7
+    ],
+    [
+     "rise",
+     "w8",
+     0.3
+    ]
+   ]
+  }
+ ]
+}

@@ -89,6 +89,14 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     ambient=dict(color="#b48ad8", strength=0.55),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+LOOKS["god_dusk"] = dict(LOOKS["dusk"],     # the eighth god films: golden hour, soft far haze, strong glow on runes/halos
+    exposure=0.1, sat=1.0, contrast=0.08, bloom=0.8, bloom_threshold=0.9, bloom_size=0.7,
+    haze=dict(color="#e9b295", start=60.0, scale=220.0, max=0.55),
+    dof=((26.0, 0.0), (12.0, 4.0), (5.5, 8.0)),
+    sun=dict(energy=3.6, elev=24.0, az=-48.0, color="#ffcf9a", angle=1.5),
+    ambient=dict(color="#a9a4dc", strength=0.6),
+    sky=[(0.0, "#ffdca6"), (0.06, "#ffb27a"), (0.2, "#dd8a8f"), (0.5, "#6f6fb4"), (1.0, "#2b3670")],
+    clouds=[(0.5, "#c995a5"), (0.75, "#ffe0bd")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
@@ -1427,11 +1435,19 @@ def build_effects(data):
             sz = e.get("size", 0.6)
             pos = Vector(e["pos"])
             grow = max(1, int(round(0.25 * fps)))
-            layers = [(col, 9.0, 1.0), ("#ffd27a", 14.0, 0.62), ("#fff6d8", 22.0, 0.34)]
-            for li, (c_, g_, s_) in enumerate(layers):
+            # (colour, glow, size, step to the lens, step sideways): outer fire with two side tongues, orange body, pale core
+            layers = [(col, 1.8, 1.0, 0.0, 0.0), (col, 1.8, 0.62, 0.1, -0.62), (col, 1.8, 0.55, 0.1, 0.62),
+                      ("#ff9a2e", 2.0, 0.72, 0.42, 0.0), ("#ffe9a8", 2.6, 0.42, 0.8, 0.0)]
+            for li, (c_, g_, s_, fwd, sx_) in enumerate(layers):
                 fm = emit_mat("flame_%s" % c_.lstrip("#"), c_, g_)
-                bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1)
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=1)
                 ob = bpy.context.object
+                for v in ob.data.vertices:                           # a teardrop: round base, leaning pointed tip
+                    z = v.co.z
+                    if z > 0:
+                        v.co.x = v.co.x * (1 - z) ** 0.35 + 0.18 * z * z
+                        v.co.y *= (1 - z) ** 0.35
+                        v.co.z = z * 1.9
                 ob.data.materials.append(fm)
                 ob.visible_shadow = False
                 _key_life(ob, f0, f0 + dur)
@@ -1439,8 +1455,8 @@ def build_effects(data):
                     u = min(1.0, (f - f0) / grow)
                     fl = 1.0 + rng.uniform(-0.12, 0.12)
                     sc = sz * s_ * _ease_out(u) * fl
-                    ob.scale = (sc, sc, sc * (1.35 + rng.uniform(-0.1, 0.15)))
-                    ob.location = pos + Vector((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), sc * 0.25))
+                    ob.scale = (sc, sc, sc * (1.1 + rng.uniform(-0.12, 0.18)))
+                    ob.location = pos + Vector((sz * sx_ * _ease_out(u) + rng.uniform(-0.03, 0.03), sz * fwd + rng.uniform(-0.03, 0.03), sc * 0.9))
                     ob.keyframe_insert("location", frame=f)
                     ob.keyframe_insert("scale", frame=f)
             for j in range(int(e.get("embers", 8))):                     # embers drifting up
@@ -1464,7 +1480,7 @@ def build_effects(data):
             L.color = (1.0, 0.55, 0.2)
             L.shadow_soft_size = 0.5
             lo = _link(bpy.data.objects.new("flame_light", L))
-            lo.location = pos + Vector((0, 0.3, 0.4))
+            lo.location = pos + Vector((0, 0.5, 1.3))
             for f in (f0 - 1, f0, f0 + grow, f0 + dur, f0 + dur + 1):
                 L.energy = 0.0 if f in (f0 - 1, f0, f0 + dur + 1) else e.get("light", 900.0)
                 L.keyframe_insert("energy", frame=f)
